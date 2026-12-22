@@ -2,21 +2,19 @@
 
 import argparse
 import json
+import math
+import re
 import secrets
 import sys
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
-from . import areas, jev, preferences, subway
-from .config import STATIC, load_env, settings
+from . import areas, demo, jev, preferences
+from .config import load_env, settings
 from .criteria import (
-    AMENITIES,
-    CRITERIA,
-    DEFAULT_LIMITS,
     DEFAULT_SAFETY,
     DEFAULT_WEIGHTS,
-    PRESETS,
     clean_limits,
     clean_safety,
     clean_weights,
@@ -26,9 +24,8 @@ from .store import Store
 
 MAX_BODY = 512 * 1024
 PUBLIC_PHOTOS = 8
-UI_BOROUGHS = ("Manhattan", "Brooklyn")
-STATIC_FILES = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
-                "/style.css": ("style.css", "text/css")}
+NYC_LAT, NYC_LON = (40.47, 40.93), (-74.27, -73.68)
+MAX_MARKS, MAX_PLACES = 5000, 3
 
 
 def public(listing):
@@ -61,6 +58,56 @@ def clean_tiers(tiers):
     return out
 
 
+def clean_marks(marks):
+    """{id: {state, side, level}}. A mark with nothing set is dropped; past the limit, the newest stay."""
+    out = {}
+    for key, value in (marks if isinstance(marks, dict) else {}).items():
+        if not isinstance(value, dict) or not 0 < len(str(key)) <= 100:
+            continue
+        state, side, level = value.get("state"), value.get("side"), value.get("level")
+        mark = {
+            "state": state if state in ("keep", "pass") else None,
+            # A corner home has two sides: "S" or "SW", letters in the order N, E, S, W.
+            "side": side if isinstance(side, str) and len(side) <= 3 and re.fullmatch("(?=.)N?E?S?W?", side) else None,
+            "level": level if type(level) is int and level in (0, 1, 2) else None,
+        }
+        if any(v is not None for v in mark.values()):
+            out[str(key)] = mark
+    return dict(list(out.items())[-MAX_MARKS:])
+
+
+def clean_places(places):
+    """At most three of {id, label, lat, lon} inside New York."""
+    out = []
+    for place in places if isinstance(places, list) else []:
+        if not isinstance(place, dict):
+            continue
+        key, label = str(place.get("id") or "")[:40], str(place.get("label") or "").strip()[:60]
+        lat, lon = place.get("lat"), place.get("lon")
+        if not key or not label or any(x["id"] == key for x in out):
+            continue
+        if all(type(v) in (int, float) and math.isfinite(v) for v in (lat, lon)) and (
+                NYC_LAT[0] <= lat <= NYC_LAT[1] and NYC_LON[0] <= lon <= NYC_LON[1]):
+            out.append({"id": key, "label": label, "lat": lat, "lon": lon})
+    return out[:MAX_PLACES]
+
+
+def missing_photo_keys(s):
+    """Names of the .env variables that photo checks still need."""
+    missing = [] if s["typesafe_key"] else ["TYPESAFE_API_KEY"]
+    if not s["vision_key"] and not s["typesafe_images"]:
+        missing.append("TEXT_MODEL_API_KEY (or VISION_API_KEY)")
+    return missing
+
+
+def require_photo_keys():
+    """Refuse before a job starts: a deep look would load listing pages and then fail on every photo."""
+    missing = missing_photo_keys(settings())
+    if missing:
+        raise ValueError(f"Photo checks need {' and '.join(missing)} in the .env file. Add the key, "
+                         "then restart Apartment Hunter.")
+
+
 class App:
     def __init__(self, store, hunter, interpret_preferences=preferences.interpret):
         self.store, self.hunter = store, hunter
@@ -74,36 +121,23 @@ class App:
         return out
 
     def config(self):
-        table = areas.load()
-        stations = {}
-        for s in subway.load():
-            if s.borough in UI_BOROUGHS:
-                stations.setdefault((s.complex_id, s.name), {"name": s.name, "lines": list(s.lines), "lat": s.lat,
-                                                             "lon": s.lon})
-        return {
-            "criteria": [{k: c[k] for k in ("id", "label", "pass", "weight", "help")} for c in CRITERIA],
-            "weights": clean_weights(self.store.get_setting("weights") or DEFAULT_WEIGHTS),
-            "limits": clean_limits(self.store.get_setting("limits") or DEFAULT_LIMITS),
-            "safety": clean_safety(self.store.get_setting("safety") or DEFAULT_SAFETY),
-            "tiers": self.tiers(),
-            "default_tiers": dict(areas.DEFAULT_TIERS),
-            "default_limits": dict(DEFAULT_LIMITS),
-            "areas": [{"id": a.id, "name": a.name, "level": a.level, "parent_id": a.parent_id, "borough": a.borough}
-                      for a in sorted(table.values(), key=lambda a: (a.borough, a.level, a.name))
-                      if a.borough in UI_BOROUGHS],
-            "amenities": [{"id": k, "label": v["label"]} for k, v in AMENITIES.items()],
-            "presets": PRESETS,
-            "stations": list(stations.values()),
-            "last_search": self.store.last_run("search"),
-            "settings": {"chrome_mode": settings()["chrome_mode"], "vision_model": settings()["vision_model"],
-                         "typesafe_model": settings()["typesafe_model"], "text_model": settings()["text_model"]},
-        }
+        s = settings()
+        return demo.page_config(
+            mode="live",
+            keys={"photos": not missing_photo_keys(s), "text": bool(s["text_key"] and s["typesafe_key"])},
+            weights=clean_weights(self.store.get_setting("weights") or DEFAULT_WEIGHTS),
+            limits=clean_limits(self.store.get_setting("limits")),
+            safety=clean_safety(self.store.get_setting("safety") or DEFAULT_SAFETY),
+            tiers=self.tiers(),
+            marks=clean_marks(self.store.get_setting("marks")),
+            places=clean_places(self.store.get_setting("places")),
+            last_search=self.store.last_run("search"),
+            settings={k: s[k] for k in ("chrome_mode", "vision_model", "typesafe_model", "text_model")},
+        )
 
-    def rank(self, body):
-        tiers = self.tiers(body.get("tiers") if isinstance(body.get("tiers"), dict) else None)
-        result = self.hunter.ranked(body.get("limits") or {}, body.get("weights") or {}, tiers)
-        result["listings"] = [public(x) for x in result["listings"]]
-        return result
+    def listings(self):
+        """Every saved listing. The page ranks them."""
+        return {"listings": [public(x) for x in self.store.all()], "last_search": self.store.last_run("search")}
 
     def save_settings(self, body):
         cleaners = {"limits": clean_limits, "weights": clean_weights, "safety": clean_safety}
@@ -112,12 +146,14 @@ class App:
                 self.store.set_setting(key, clean(body[key]))
         if isinstance(body.get("tiers"), dict):
             self.store.set_setting("tiers", clean_tiers(body["tiers"]))
+        if isinstance(body.get("marks"), dict):
+            self.store.set_setting("marks", clean_marks(body["marks"]))
+        if isinstance(body.get("places"), list):
+            self.store.set_setting("places", clean_places(body["places"]))
         return {"ok": True}
 
     def post(self, path, body):
         hunter = self.hunter
-        if path == "/api/rank":
-            return self.rank(body)
         if path == "/api/search":
             self.save_settings({"limits": body.get("limits"), "safety": body.get("safety")})
             return {"job": hunter.search(body.get("limits") or {}, body.get("safety") or {}).to_dict()}
@@ -125,11 +161,13 @@ class App:
             ids = [str(i) for i in body.get("ids") or []][:60]
             if not ids:
                 raise ValueError("Pick at least one listing to inspect")
+            require_photo_keys()
             return {"job": hunter.inspect(ids).to_dict()}
         if path == "/api/deep":
             ids = [str(i) for i in body.get("ids") or []][:10]
             if not ids:
                 raise ValueError("Pick at least one listing for a deep look")
+            require_photo_keys()
             return {"job": hunter.deep_look(ids, body.get("safety") or {}).to_dict()}
         if path == "/api/cancel":
             hunter.cancel()
@@ -150,44 +188,59 @@ class App:
 
 
 def make_handler(app, token, port):
+    """Without an app this is the demo: the page's files and nothing under /api/."""
     hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
     origins = {None, f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
+    mode = "live" if app else "demo"
 
     class Handler(BaseHTTPRequestHandler):
-        def send(self, status, content, mime="application/json"):
+        def send(self, status, content, mime="application/json", cache="no-store"):
             data = content if isinstance(content, bytes) else content.encode()
             self.send_response(status)
             self.send_header("Content-Type", mime + ("; charset=utf-8" if mime.startswith("text") else ""))
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", cache)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
             self.end_headers()
-            self.wfile.write(data)
+            if self.command != "HEAD":
+                self.wfile.write(data)
 
         def json(self, status, value):
             self.send(status, json.dumps(value))
+
+        def static(self, path):
+            if path == "/" + demo.CONFIG:
+                return self.json(200, demo.demo_config())
+            found = demo.find(path)
+            if not found:
+                return self.send(404, "Not found", "text/plain")
+            name, file = found
+            data = file.read_bytes()
+            if name == "index.html":
+                data = demo.fill(data.decode(), token, mode).encode()
+            # Large files that rarely change may stay in the browser; code and settings are always fetched.
+            keep = name.startswith(("data/", "fonts/", "demo/photos/"))
+            self.send(200, data, demo.TYPES[file.suffix], "private, max-age=3600" if keep else "no-store")
 
         def do_GET(self):
             if self.headers.get("Host") not in hosts:
                 return self.send(403, "Forbidden", "text/plain")
             path = urlparse(self.path).path
-            if path == "/api/config":
-                return self.json(200, app.config())
-            if path == "/api/status":
-                return self.json(200, app.hunter.status())
-            if path in STATIC_FILES:
-                name, mime = STATIC_FILES[path]
-                file = STATIC / name
-                if not file.exists():
-                    return self.send(404, "The UI file is missing: " + name, "text/plain")
-                text = file.read_text()
-                if name == "index.html":
-                    text = text.replace("__TOKEN__", token)
-                return self.send(200, text, mime)
-            return self.send(404, "Not found", "text/plain")
+            if app:
+                if path == "/api/config":
+                    return self.json(200, app.config())
+                if path == "/api/listings":
+                    return self.json(200, app.listings())
+                if path == "/api/status":
+                    return self.json(200, app.hunter.status())
+            return self.static(path)
+
+        do_HEAD = do_GET
 
         def do_POST(self):
+            if not app and self.headers.get("Host") in hosts:
+                return self.json(404, {"error": "The demo has no server actions"})
             if (self.headers.get("Host") not in hosts or self.headers.get("X-Hunter-Token") != token
                     or self.headers.get("Origin") not in origins):
                 return self.json(403, {"error": "Local requests from the Apartment Hunter page only"})
@@ -238,28 +291,20 @@ def check():
         print("Chrome: FAILED", error)
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(prog="hunt", description="Apartment Hunter: rank NYC rentals your way.")
-    parser.add_argument("--port", type=int)
-    parser.add_argument("--no-open", action="store_true", help="Do not open the page in your browser")
-    parser.add_argument("--check", action="store_true", help="Check keys, Jev, and the Chrome connection")
-    args = parser.parse_args(argv)
-    load_env()
-    if args.check:
-        return check()
-    s = settings()
-    port = args.port or s["port"]
-    s["home"].mkdir(parents=True, exist_ok=True)
-    store = Store(s["home"] / "hunter.db")
-    app = App(store, Hunter(store))
-    token = secrets.token_urlsafe(24)
+class PageServer(ThreadingHTTPServer):
+    """A page load asks for some 40 small files at once; the standard queue of 5 drops part of them."""
+    request_queue_size = 128
+    daemon_threads = True
+
+
+def serve(app, token, port, banner, open_page):
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(app, token, port))
+        server = PageServer(("127.0.0.1", port), make_handler(app, token, port))
     except OSError as error:
         sys.exit(f"Port {port} is busy ({error}). Is Apartment Hunter already running? Try --port.")
     url = f"http://127.0.0.1:{port}"
-    print(f"Apartment Hunter: {url}  (data in {s['home']})", flush=True)
-    if not args.no_open:
+    print(banner.format(url=url), flush=True)
+    if open_page:
         webbrowser.open(url)
     try:
         server.serve_forever()
@@ -267,6 +312,35 @@ def main(argv=None):
         pass
     finally:
         server.server_close()
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="hunt", description="Apartment Hunter: rank NYC rentals your way.")
+    parser.add_argument("--port", type=int)
+    parser.add_argument("--no-open", action="store_true", help="Do not open the page in your browser")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="Check keys, Jev, and the Chrome connection")
+    mode.add_argument("--demo", action="store_true", help="Show the page with invented homes; no keys or Chrome")
+    mode.add_argument("--export-demo", metavar="FOLDER", help="Write the demo as static files for any web host")
+    args = parser.parse_args(argv)
+    # The demo modes come first: they must not read .env or touch the data folder.
+    if args.export_demo:
+        try:
+            folder, count, size = demo.export(args.export_demo)
+        except (ValueError, OSError) as error:
+            sys.exit(str(error))
+        return print(f"Demo written to {folder} ({count} files, {size / 1e6:.1f} MB)")
+    if args.demo:
+        return serve(None, "", args.port or settings()["port"], "Apartment Hunter demo, invented homes: {url}",
+                     not args.no_open)
+    load_env()
+    if args.check:
+        return check()
+    s = settings()
+    s["home"].mkdir(parents=True, exist_ok=True)
+    store = Store(s["home"] / "hunter.db")
+    serve(App(store, Hunter(store)), secrets.token_urlsafe(24), args.port or s["port"],
+          f"Apartment Hunter: {{url}}  (data in {s['home']})", not args.no_open)
 
 
 if __name__ == "__main__":

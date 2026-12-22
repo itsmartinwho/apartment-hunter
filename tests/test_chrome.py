@@ -6,6 +6,7 @@ import time
 import pytest
 
 from apartment_hunter import chrome
+from apartment_hunter.chrome import plain_reason
 
 
 class FakeChrome:
@@ -146,3 +147,18 @@ def test_retry_after_http_date_and_invalid_header(monkeypatch):
     monkeypatch.setattr(chrome.time, 'time', lambda: 0)
     assert chrome.retry_after_seconds({'retry-after': 'Thu, 01 Jan 1970 01:00:00 GMT'}) == 3600
     assert chrome.retry_after_seconds({'Retry-After': 'bad'}) == 0
+
+
+def test_connection_problems_say_what_to_do(tmp_path):
+    log = tmp_path / "daemon.log"
+    log.write_text("fatal: [Errno 1] Operation not permitted: 'DevToolsActivePort'")
+    ends = {
+        "permission-blocked: Chrome did not approve": "Click Allow in Chrome",
+        "remote-debugging-setup: opened chrome://inspect": "Tick",
+        "chrome-not-running: no supported browser": "Chrome is closed",
+        f"daemon x didn't come up -- check {log}": "CHROME_MODE=dedicated",
+        "daemon x didn't come up -- check /nowhere/at/all.log": "Chrome did not answer",
+        "something else": "Chrome did not answer",
+    }
+    for message, words in ends.items():
+        assert words in plain_reason(message)

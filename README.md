@@ -1,36 +1,51 @@
 # Apartment Hunter
 
-Apartment Hunter ranks New York rentals from StreetEasy and Zillow by your own priorities. You set hard limits and weights on one local page. The tool reads the listings through your Chrome, adds data it computes itself (subway walk, neighborhood tier, floor), and checks photos with a vision model and Jev. The result is a tiered list and a map.
+Out of hundreds of New York rentals, the five to go and see this week, and why those.
 
-![Apartment Hunter UI](docs/screenshot.png)
+![Five homes to see on a sunlit model of New York, each with its rent, its reasons and what it gives up](docs/screenshot.png)
 
-## Start
+The homes in this picture are invented.
+
+## Look around first
 
 ```bash
 uv sync
+uv run hunt --demo
+```
+
+This opens the page with 172 invented homes in real buildings. It needs no keys and no Chrome connection, and it contacts no listing site.
+
+## Find your own
+
+```bash
 uv run hunt
 ```
 
-The page opens at http://127.0.0.1:8777. When you click Search for the first time, Chrome asks "Allow remote debugging?". Click **Allow**. Chrome asks again only when the connection restarts, for example after Chrome restarts. The tool works in its own background tabs; it never attaches to your open tabs. While it is connected, it keeps one blank background tab open for the connection.
+The page opens at http://127.0.0.1:8777. Set your rent and bedrooms, say where you work, and click **Search**. Chrome asks "Allow remote debugging?" the first time: click **Allow**. It asks again only when the connection restarts. If your Chrome cannot be reached, put `CHROME_MODE=dedicated` in `.env` to use a separate Chrome window. The tool loads one StreetEasy page and one Zillow page in background tabs of its own and never attaches to yours. The homes stay on your computer, in `~/.apartment-hunter`.
 
-`.env` holds the keys (copied from `jev-ultrafast`): `TYPESAFE_API_KEY` for Jev and `TEXT_MODEL_API_KEY` (OpenRouter) for the small text helper and, unless overridden, the vision model. See `.env.example`.
+Searching, ranking, sunlight, trips, fair rent and the visiting plan need **no key**. Two features use paid models and need two keys in a file named `.env` (copy `.env.example`):
 
-To check the keys, Jev, and the Chrome connection:
+| Feature | Keys |
+| --- | --- |
+| Photo checks (views, light, windows, renovation, space) | `TYPESAFE_API_KEY` for Jev and `VISION_API_KEY` or `TEXT_MODEL_API_KEY` (OpenRouter) |
+| Searching in your own words | `TYPESAFE_API_KEY` and `TEXT_MODEL_API_KEY` |
 
-```bash
-uv run hunt --check
-```
+`uv run hunt --check` tests the keys, Jev and the Chrome connection.
 
-## How to use it
+## What you can do
 
-1. Set your **limits** in the left panel: rent range, bedrooms, bathrooms, size, move-in window, areas, lowest tier, walk to the subway, must-haves, and sources.
-2. Click **Search**. The tool loads one StreetEasy page and one Zillow page in a background tab of your Chrome. This takes about 30 seconds.
-3. Move the **priority** sliders. The list and the map re-rank at once. No page loads. To let the tool optimize everything inside your limits, click the **Balanced** preset. Other presets: Best value, Location, Light and views, Space, New and renovated. Use **Describe your search** at the top of the left panel to change limits, priorities, and neighborhood tiers in words. For example: "Chelsea or West Village, under $6,500, at least one bedroom; light matters most." Click **Preview changes**, review the changes and any clarification notes, then **Apply changes**. **Undo** restores the previous settings unless you have made subsequent edits. You can type or use your keyboard’s dictation. This only re-ranks saved listings; it never starts Search or Inspect.
-4. Click **Inspect top N**. The tool downloads photos of the top listings and asks the vision model and Jev to judge views, light, window size, renovation, and space. This takes about 20 seconds for 25 listings and costs about 2 cents.
-5. For a listing you like, click **Deep look**. The tool opens that listing page, reads the description and all photos, and inspects it again.
-6. Edit the **neighborhood tiers** to match your taste. Tier 1 is best.
-
-To see the page filled before your first search, run `uv run python scripts/import_sample.py`: it loads a few synthetic sample listings (made up, not real homes).
+- **Five to see.** The five best homes, one per building, each with what is good about it and what it gives up. Keep one and it joins your plan. Pass on one and the next takes its place.
+- **What matters.** Five sliders: cost, location, light, space, move-in ready. Open one for its parts. Everything ranks again at once, without loading a page. Or pick a preset.
+- **If you stretch.** How many more homes one relaxed limit would bring, such as $500 more or studios too.
+- **Real sunlight.** The city is drawn from its real building footprints and heights. Each home shows its hours of direct sun for every month, with the shadows of the buildings around it, and what the window sees. When a listing does not say which way the home faces, you see the range, and you can choose the side.
+- **Trips.** Door to door by subway to up to three places you go to, with the route on the map. Addresses are looked up on your computer and sent nowhere.
+- **Fair rent.** The rent beside similar homes found in the same searches, the rent with free months counted in, and the cash to move in.
+- **New and cheaper.** What appeared, and what changed its rent, since the last search.
+- **Plan.** An order for the visits with subway times, and the hours when the sun comes in. Copy it, or save it to your calendar.
+- **Limits.** Rent, bedrooms, bathrooms, size, dates, walk to the subway, trip time, must-haves, sites, and a map where you paint the neighborhoods you love, like or rule out.
+- **In your own words.** "Chelsea or West Village, under $6,500, light matters most." You see each change before it is made, and you can undo it.
+- **All homes, side by side.** The whole list in tiers, and up to three homes compared line by line.
+- **Photo check and deep look.** A vision model describes the photos and Jev judges them. A deep look also opens the listing's own page and reads its description and amenities.
 
 ## Safety rules
 
@@ -40,40 +55,37 @@ StreetEasy and Zillow check for bots. In a Chrome tab under automation, the firs
 - It sends no requests of its own to StreetEasy or Zillow. It reads the data that a normal page load already contains, plus the responses to the page's own requests.
 - Identical successful search pages are cached for 10 minutes, including across server restarts. Reusing cached pages does not refresh listing timestamps or overwrite newer captures.
 - A human check, even when completed, pauses further loads on that site for at least 15 minutes. A 403/429 on the main document or a captured listing response also starts this cooldown; a longer `Retry-After` is honored. The tool can finish reading the current page after you complete its check, but does not automatically retry later. Search and Deep look both obey the persisted cooldown.
-- It loads one page per site per search by default, and it waits at least 20 seconds between page loads on one site. You can allow up to 3 loads per site (price bands) in **Safety**.
+- It loads one page per site per search by default, and it waits at least 20 seconds between page loads on one site. You can allow up to 3 loads per site (price bands) in the page's settings.
 - It never logs in, and it never searches in the background. A search runs only when you click Search.
 - Photos come from the public photo CDN, which has no human check.
 
 These safeguards reduce repeat traffic; they cannot guarantee that a site will not challenge or flag a browser. For a future public tool, see the [alternative source assessment](docs/research/2026-09-25-listing-sources.md): RentCast is a structured-data pilot candidate, while REBNY RLS needs licensing and is a stronger full-product route to investigate. Neither has been added or queried.
 
-## Natural-language search edits
+## How it decides
 
-The small OpenAI-compatible text helper from the `jev-ultrafast` setup proposes only supported settings and supplies a quote from your request for each proposed change. Jev checks the proposed limits and tiers with typed yes/no judgments and scores the explicitly mentioned priorities. Local validation rejects unknown fields, unsupported neighborhoods, invalid values, invented evidence, inconsistent ranges and malformed model responses. Uncertain changes stay unchanged and appear as clarification notes. Safety settings are not editable by the models.
-
-The helper uses the existing `TEXT_MODEL`, `TEXT_MODEL_BASE_URL`, `TEXT_MODEL_REASONING`, and `TEXT_MODEL_API_KEY` configuration. Defaults match the sibling repo: `inception/mercury-2.5` via OpenRouter, with reasoning disabled. There are normally two model requests per preview; no latency or accuracy claim has been measured for this new flow. The endpoint returns a preview without saving settings, and the UI rejects stale previews if controls changed while the models were working.
-
-## What each pass uses
+Python gets and keeps the data. The page does the thinking, in plain JavaScript modules without a build step, so the tool, the demo and the tests run the same code.
 
 | Pass | Data | Criteria |
 | --- | --- | --- |
-| 1 (Search) | StreetEasy: 14 full listings from the page plus up to 500 from the page's own map request. Zillow: 41 results from the page (most are buildings with "from" prices), plus map results if the page loads them. | price, neighborhood tier, subway walk, subway lines nearby, size, bedrooms, floor (from the unit number), move-in fit, free months |
-| 2 (Inspect) | Up to 6 photos per listing from the CDN | views, natural light, window size, new or renovated, spacious feel, floor (when the unit number says nothing) |
+| Search | StreetEasy: 14 full listings from the page plus up to 500 from the page's own map request. Zillow: 41 results from the page (most are buildings with "from" prices), plus map results if the page loads them. | rent, rent against similar homes, free months, neighborhood, walk to the subway, subway lines, trips, sunlight, floor, size, bedrooms, move-in date |
+| Photo check | Up to 6 photos per listing | views, natural light, window size, renovation, spacious feel |
 
-Every criterion score runs from 0 to 1. An unknown value counts as 0.5. The composite score is the weighted mean. Tier 1 is the top 10 percent of the listings that pass your limits, tier 2 the next 20 percent, tier 3 the next 30 percent, and tier 4 the rest.
+Every score runs from 0 to 1, and an unknown value counts as 0.5. The total is the mean weighted by your sliders. Of the homes that pass your limits, the top 10 percent are the best matches, then the next 20 and the next 30 percent.
 
-By default, the vision model (`google/gemini-3.8-flash`) describes what the photos show, and Jev turns that description into calibrated Scores. Alternatively, with **TypeSafe Jev 1.14+ native image support** (`TYPESAFE_IMAGES=1` or `VISION_MODEL=jev`), listing photos are passed directly to `/v1/systemone` via the `assets` dictionary (`data:image/jpeg;base64,...`) and UUIDv4 references in `state.listing_photos` with the `TypeSafe-Danger-Zone-Images: true` header. A Jev yes/no question checks whether the photos show the actual unit; when it is unlikely, the photo scores count less. Photo scores of Zillow building groups always count less, because their photos show the building, not your unit.
+**Sunlight** counts clear-sky hours when the sun is more than 3 degrees up and no building stands in the way of the window. Trees, balconies and clouds are not counted. **Trips** use the scheduled daytime times between stations, half the usual wait, the walk at each end and changes. They do not know about delays. **Similar homes** have the same number of bedrooms and are near in place and size. With too few of them the page says so and gives no number.
 
-Each listing card also shows **True Monthly Cost & Move-In Cash** (`net effective`, `$/ft²/yr`, and estimated move-in cash = 1st month + 1 month security deposit) and a **Compare** button to compare up to 3 apartments side-by-side at the top of the list.
+**Photos.** By default the vision model (`google/gemini-3.8-flash`) describes what the photos show, and Jev turns the description into calibrated scores. With `TYPESAFE_IMAGES=1` or `VISION_MODEL=jev`, the photos go directly to Jev 1.14 or later. Jev also judges whether the photos show the actual unit; when that is unlikely, or the listing is a whole building, they count less.
 
-## Limits of v1
+**In your own words.** A small text model proposes changes to supported settings and quotes your sentence for each. Jev checks them. Unknown fields, invalid values, invented quotes and unclear changes are rejected or shown as notes. The models cannot edit the safety settings.
 
-- With one page load, a search returns up to about 500 StreetEasy listings and about 41 to 500 Zillow results. The status line shows how many matched in total. Narrow the limits, or allow more page loads in **Safety**, to see more.
-- Most StreetEasy map listings have one photo until you run a Deep look.
-- Zillow buildings appear as one entry per bedroom count with a "from" rent. A Deep look reads the building page, but it does not split the building into units yet.
-- The detail-page readers (Deep look) are written defensively, because those pages were not captured live. If a Deep look finds no description, the listing keeps its search data.
-- Zillow's search cannot filter a doorman or laundry in the building. When those are must-haves, Zillow listings show "Not verified" for them.
-- The move-in window filters StreetEasy at the source. Zillow search results rarely state a date, so the tool checks Zillow dates only when it knows them.
-- Commute time to an address is not in v1.
+## What it cannot do
+
+- One page load returns up to about 500 StreetEasy listings and about 41 to 500 Zillow results. Narrower limits, or more page loads in the settings, show more.
+- The city model covers Manhattan and the near side of Brooklyn and Queens. Homes outside it have no sunlight figure.
+- Most StreetEasy map listings have one photo until you run a deep look.
+- A Zillow building is one entry per number of bedrooms, with a "from" rent.
+- The readers for the listings' own pages were not tested on live pages. If a deep look finds no description, the listing keeps its search data.
+- Zillow's search cannot filter a doorman or laundry in the building, and it rarely states a move-in date. Such homes show "Not confirmed".
 
 ## Settings
 
@@ -89,6 +101,16 @@ Each listing card also shows **True Monthly Cost & Move-In Cash** (`net effectiv
 | `HUNTER_PORT` | `8777` | Local port |
 | `HUNTER_HOME` | `~/.apartment-hunter` | Database and photo cache |
 
+The gentler-search settings (pages per site, pauses, the wait at a human check) are in the page's settings.
+
+## The demo as a website
+
+```bash
+uv run hunt --export-demo site
+```
+
+This writes the demo as static files that any web host can serve. The export holds only invented homes and open data.
+
 ## Development
 
 Never commit pages captured from StreetEasy or Zillow: both sites forbid scraping and redistributing their
@@ -102,7 +124,7 @@ node --check apartment_hunter/static/app.js
 uv run python scripts/browser_check.py
 ```
 
-Tests are offline and use synthetic sample pages (`tests/fixtures`). `scripts/browser_check.py` checks the Chrome capture and the human-check wait against local pages only. `scripts/import_sample.py --inspect 25` loads the sample pages into the database and inspects the top 25 (paid model calls, about 2 cents; the sample photos are made up and will not download, so this is for real listings). `scripts/build_data.py` rebuilds the subway and area data. `scripts/fake_sites_server.py` runs the real server with a fake Chrome on port 8778, so you can test the whole page, including Search and the human-check banner, without contacting listing sites or paid models. Its preference response is explicitly simulated and photo inspection is disabled.
+`uv run pytest` also runs the page's own tests (`node --test tests/js/*.test.mjs`) when Node.js is installed. Tests are offline. `scripts/browser_check.py` checks the Chrome capture and the human-check wait against local pages only. `scripts/fake_sites_server.py` runs the real server with a fake Chrome on port 8778, so you can try a whole search and the human-check banner without contacting listing sites or paid models.
 
 | File | Job |
 | --- | --- |
@@ -111,12 +133,27 @@ Tests are offline and use synthetic sample pages (`tests/fixtures`). `scripts/br
 | [sources/zillow.py](apartment_hunter/sources/zillow.py) | Zillow URLs and readers |
 | [enrich.py](apartment_hunter/enrich.py) | Subway, neighborhood, floor, size estimate |
 | [criteria.py](apartment_hunter/criteria.py) | Criteria, limits, and safety schema |
-| [scoring.py](apartment_hunter/scoring.py) | Scores, limits, composite, tiers |
 | [vision.py](apartment_hunter/vision.py) | Photo observations |
 | [jev.py](apartment_hunter/jev.py) | Jev questions and answer checks |
-| [preferences.py](apartment_hunter/preferences.py) | Text-helper proposals, Jev validation, search-edit previews |
+| [preferences.py](apartment_hunter/preferences.py) | Search in your own words: proposals and checks |
 | [pipeline.py](apartment_hunter/pipeline.py) | Search, inspect, and deep look jobs |
 | [server.py](apartment_hunter/server.py) | Local HTTP API and the `hunt` command |
-| [static/](apartment_hunter/static) | The page: limits, priorities, tiers, list, map |
+| [demo.py](apartment_hunter/demo.py) | The demo and its export |
+| [static/js/](apartment_hunter/static/js) | Ranking, reasons, sun, trips, fair rent, plan, the drawn city |
+| [static/js/ui/](apartment_hunter/static/js/ui) | The page |
 
-Data sources: subway stations from [MTA Subway Stations](https://data.ny.gov/Transportation/MTA-Subway-Stations/39hk-dx4f) (NY Open Data); neighborhood names and boundaries from StreetEasy's own area list.
+| Script | Rebuilds |
+| --- | --- |
+| [build_city.py](scripts/build_city.py) | Buildings, streets, addresses and neighborhood shapes |
+| [build_transit.py](scripts/build_transit.py) | The subway network |
+| [build_data.py](scripts/build_data.py) | Stations and area names |
+| [build_demo.mjs](scripts/build_demo.mjs) | The invented homes |
+
+## Data and credits
+
+- Building footprints and heights, lots, streets, parks and borough shapes: NYC Open Data and NYC Department of City Planning (PLUTO).
+- Parts of tall buildings: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Open Database License.
+- Subway stations and schedule: Metropolitan Transportation Authority.
+- Neighborhood names and boundaries: StreetEasy's own area list.
+- Demo photographs: Unsplash. Each photographer is named in [photos.json](apartment_hunter/static/demo/photos/photos.json) and in the page's settings.
+- Fonts: Jost and Atkinson Hyperlegible Next, SIL Open Font License.

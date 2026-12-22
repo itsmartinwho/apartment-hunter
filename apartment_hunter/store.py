@@ -9,6 +9,7 @@ from datetime import datetime
 FULL_ONLY = ("net_effective", "months_free", "lease_months", "available_at", "sqft")
 # Each search states these afresh, even when empty.
 ALWAYS = ("unverified_must_have",)
+PRICE_HISTORY = 20
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS listings (id TEXT PRIMARY KEY, source TEXT, data TEXT, first_seen TEXT, last_seen TEXT);
@@ -22,6 +23,25 @@ CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
 
 def now():
     return datetime.now().isoformat(timespec="seconds")
+
+
+def price_history(record, old, absorbed, first_seen, stamp):
+    """[{t, price}], oldest first, the last one current. Starts at the first change; a merge keeps it."""
+    price = record.get("price")
+    history = (old or {}).get("price_history") or []
+    if not history:
+        # A row this one replaces may be the only one that saw earlier prices. The oldest wins.
+        others = sorted((x["price_history"] for x in absorbed if x.get("price_history")), key=lambda h: h[0]["t"])
+        history = others[0] if others else record.get("price_history") or []
+    history = list(history)
+    if price is None:
+        return history
+    if history:
+        if history[-1]["price"] != price:
+            history.append({"t": stamp, "price": price})
+    elif old and old.get("price") is not None and old["price"] != price:
+        history = [{"t": first_seen, "price": old["price"]}, {"t": stamp, "price": price}]
+    return history[-PRICE_HISTORY:]
 
 
 class Store:
@@ -39,6 +59,15 @@ class Store:
         with self.lock:
             for listing in listings:
                 row = self.db.execute("SELECT data, first_seen FROM listings WHERE id = ?", (listing["id"],)).fetchone()
+                absorbed = []
+                for other in listing.get("merged_ids") or []:
+                    if other == listing["id"]:
+                        continue
+                    gone = self.db.execute("SELECT data FROM listings WHERE id = ?", (other,)).fetchone()
+                    if gone:
+                        absorbed.append(json.loads(gone[0]))
+                    self.db.execute("DELETE FROM listings WHERE id = ?", (other,))
+                    self.db.execute("DELETE FROM inspections WHERE listing_id = ?", (other,))
                 if row:
                     old = json.loads(row[0])
                     # A light map record must not erase fields a full record already supplied.
@@ -48,17 +77,19 @@ class Store:
                     merged.update({k: listing[k] for k in ALWAYS if k in listing})
                     if len(old.get("photos") or []) > len(listing.get("photos") or []):
                         merged["photos"], merged["photo_count"] = old["photos"], old.get("photo_count")
+                    history = price_history(merged, old, absorbed, row[1], stamp)
+                    if history:
+                        merged["price_history"] = history
                     self.db.execute("UPDATE listings SET data = ?, last_seen = ?, source = ? WHERE id = ?",
                                     (json.dumps(merged), stamp, listing["source"], listing["id"]))
                     updated += 1
                 else:
+                    history = price_history(listing, None, absorbed, stamp, stamp)
+                    if history:
+                        listing = {**listing, "price_history": history}
                     self.db.execute("INSERT INTO listings VALUES (?, ?, ?, ?, ?)",
                                     (listing["id"], listing["source"], json.dumps(listing), stamp, stamp))
                     new += 1
-                for other in listing.get("merged_ids") or []:
-                    if other != listing["id"]:
-                        self.db.execute("DELETE FROM listings WHERE id = ?", (other,))
-                        self.db.execute("DELETE FROM inspections WHERE listing_id = ?", (other,))
             self.db.commit()
         return new, updated
 

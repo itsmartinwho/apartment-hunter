@@ -5,6 +5,7 @@ import json
 import pytest
 
 from apartment_hunter import dedupe, jev, vision
+from apartment_hunter import store as store_module
 from apartment_hunter.store import Store
 
 
@@ -128,7 +129,8 @@ def test_jev_rejects_invalid_answers(bad):
 def test_jev_judge_sends_one_request_with_all_questions(monkeypatch):
     calls = []
 
-    def fake_post(url, key, body):
+    def fake_post(url, key, body, extra_headers=None):
+        assert extra_headers is None  # A text-only request: no images header.
         calls.append(body)
         return {"model": "jev-1.13.0", "answers": answers(), "usage": {"input_tokens": 1}}
 
@@ -163,3 +165,37 @@ def test_interpret_needs_text(monkeypatch):
     monkeypatch.setenv("TYPESAFE_API_KEY", "k")
     with pytest.raises(jev.JevError):
         jev.interpret("   ", {})
+
+
+def _priced(listing_id, price, **extra):
+    return {"id": listing_id, "source": "streeteasy", "price": price, **extra}
+
+
+def test_store_keeps_the_price_history(tmp_path, monkeypatch):
+    clock = iter(f"2026-12-{day:02d}T10:00:00" for day in range(1, 60))
+    monkeypatch.setattr(store_module, "now", lambda: next(clock))
+    store = store_module.Store(tmp_path / "t.db")
+    store.upsert([_priced("se:1", 5000)])
+    store.upsert([_priced("se:1", 5000)])
+    assert "price_history" not in store.all()[0]
+    store.upsert([_priced("se:1", 4800)])
+    assert store.all()[0]["price_history"] == [{"t": "2026-12-01T10:00:00", "price": 5000},
+                                               {"t": "2026-12-03T10:00:00", "price": 4800}]
+    store.upsert([_priced("se:1", None, price_history=[])])
+    assert len(store.all()[0]["price_history"]) == 2
+    for step in range(25):
+        store.upsert([_priced("se:1", 4000 + step)])
+    history = store.all()[0]["price_history"]
+    assert len(history) == 20 and history[-1]["price"] == 4024 and history[0]["price"] == 4005
+
+
+def test_a_merge_does_not_lose_the_price_history(tmp_path):
+    store = store_module.Store(tmp_path / "t.db")
+    store.upsert([_priced("z:1", 5000)])
+    store.upsert([_priced("z:1", 4900)])
+    store.upsert([_priced("se:1", 4900, merged_ids=["se:1", "z:1"])])
+    rows = store.all()
+    assert [x["id"] for x in rows] == ["se:1"]
+    assert [h["price"] for h in rows[0]["price_history"]] == [5000, 4900]
+    store.upsert([_priced("se:1", 4700, merged_ids=["se:1", "z:1"])])
+    assert [h["price"] for h in store.all()[0]["price_history"]] == [5000, 4900, 4700]

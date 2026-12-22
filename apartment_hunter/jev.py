@@ -129,11 +129,14 @@ def judge(listing, observations, photos_seen, images=None):
 
 # Turning the renter's own words into slider weights. Level 1 ("not mentioned") keeps the current weight.
 MEANINGS = {
-    "price": "paying a low rent", "neighborhood": "living in a desirable neighborhood",
+    "price": "paying a low rent", "value": "rent that is fair against similar homes",
+    "neighborhood": "living in a desirable neighborhood",
     "subway": "a short walk to the subway", "lines": "many subway lines nearby",
+    "travel": "short trips to the places they go often",
     "size": "a large apartment in square feet", "bedrooms": "more bedrooms", "floor": "living on a high floor",
     "move_in": "a move-in date that fits their timing", "deal": "free months or move-in deals",
-    "views": "a good view", "light": "natural light", "windows": "big windows",
+    "sunlight": "direct sunlight through the windows", "views": "a good view",
+    "light": "natural light", "windows": "big windows",
     "renovation": "a new or renovated apartment", "space": "an apartment that feels spacious",
 }
 PRIORITY_LEVELS = [

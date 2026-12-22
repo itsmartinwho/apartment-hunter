@@ -37,7 +37,7 @@ def test_streeteasy_net_effective_zero_means_none():
 
 
 def test_streeteasy_search_url_defaults():
-    url = streeteasy.search_url(DEFAULT_LIMITS)
+    url = streeteasy.search_url({**DEFAULT_LIMITS, "move_in_by": "2026-11-15"})
     assert url.startswith("https://streeteasy.com/for-rent/nyc/price:-7500%7Carea:100,301,")
     assert "%7Cbeds%3E=1%7C" in url and url.endswith("%7Cavailable:20261115?sort_by=listed_desc")
     assert "baths" not in url and "amenities" not in url

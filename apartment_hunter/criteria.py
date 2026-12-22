@@ -1,27 +1,35 @@
 """One schema for every criterion, limit, and safety setting. The UI and the scorer both read it."""
 
+from datetime import date, timedelta
+
 from .areas import DEFAULT_SEARCH_AREAS
 
 CRITERIA = [
-    {"id": "price", "label": "Price", "pass": 1, "weight": 8,
+    {"id": "price", "label": "Price", "pass": 1, "weight": 8, "group": "cost",
      "help": "Lower rent within your range scores higher."},
-    {"id": "neighborhood", "label": "Neighborhood tier", "pass": 1, "weight": 10,
+    {"id": "value", "label": "Fair rent", "pass": 1, "weight": 5, "group": "cost",
+     "help": "Rent against similar homes nearby: cheaper than they are scores higher."},
+    {"id": "neighborhood", "label": "Neighborhood tier", "pass": 1, "weight": 10, "group": "location",
      "help": "Your tier for the neighborhood: tier 1 scores highest."},
-    {"id": "subway", "label": "Subway walk", "pass": 1, "weight": 5,
+    {"id": "subway", "label": "Subway walk", "pass": 1, "weight": 5, "group": "location",
      "help": "Walk time to the nearest station: 3 minutes or less is best, 15 or more is worst."},
-    {"id": "lines", "label": "Subway lines nearby", "pass": 1, "weight": 2,
+    {"id": "lines", "label": "Subway lines nearby", "pass": 1, "weight": 2, "group": "location",
      "help": "Different subway lines within an 8-minute walk."},
-    {"id": "size", "label": "Size", "pass": 1, "weight": 6,
+    {"id": "travel", "label": "Trips to your places", "pass": 1, "weight": 6, "group": "location",
+     "help": "Average travel time to the places you added: shorter trips score higher."},
+    {"id": "size", "label": "Size", "pass": 1, "weight": 6, "group": "space",
      "help": "Square feet. When a listing does not say, the tool estimates from bedrooms and bathrooms."},
-    {"id": "bedrooms", "label": "Bedrooms", "pass": 1, "weight": 3,
+    {"id": "bedrooms", "label": "Bedrooms", "pass": 1, "weight": 3, "group": "space",
      "help": "More bedrooms than your minimum score higher."},
-    {"id": "floor", "label": "Floor height", "pass": 1, "weight": 4,
+    {"id": "floor", "label": "Floor height", "pass": 1, "weight": 4, "group": "light",
      "help": "Higher floors score higher. From the unit number, or from the photos when the number says nothing."},
-    {"id": "move_in", "label": "Move-in fit", "pass": 1, "weight": 3,
+    {"id": "move_in", "label": "Move-in fit", "pass": 1, "weight": 3, "group": "ready",
      "help": "Available date inside your move-in window."},
-    {"id": "deal", "label": "Free months", "pass": 1, "weight": 2,
+    {"id": "deal", "label": "Free months", "pass": 1, "weight": 2, "group": "cost",
      "help": "Discount from free months on the lease."},
-    {"id": "views", "label": "Views", "pass": 2, "weight": 5,
+    {"id": "sunlight", "label": "Direct sun", "pass": 1, "weight": 7, "group": "light",
+     "help": "Hours of direct sun a day, computed from the buildings around the home."},
+    {"id": "views", "label": "Views", "pass": 2, "weight": 5, "group": "light",
      "help": "From photos: skyline, park, or water views score highest.",
      "question": "Rate the view from this apartment. "
                  "Use `photo_observations.view` and `photo_observations.floor_cues`.",
@@ -31,7 +39,7 @@ CRITERIA = [
          "Open view over nearby rooftops, or a partial skyline",
          "Wide, open view of the skyline, a park, or the river",
      ]},
-    {"id": "light", "label": "Natural light", "pass": 2, "weight": 7,
+    {"id": "light", "label": "Natural light", "pass": 2, "weight": 7, "group": "light",
      "help": "From photos: how much daylight the rooms get.",
      "question": "Rate how much natural daylight this apartment gets. "
                  "Use `photo_observations.light` and `photo_observations.windows`.",
@@ -41,7 +49,7 @@ CRITERIA = [
          "Bright: strong daylight in most rooms",
          "Flooded with daylight: very large windows and direct sun",
      ]},
-    {"id": "windows", "label": "Window size", "pass": 2, "weight": 4,
+    {"id": "windows", "label": "Window size", "pass": 2, "weight": 4, "group": "light",
      "help": "From photos: small windows score low, floor-to-ceiling windows score highest.",
      "question": "Rate the size of the windows in this apartment. Use `photo_observations.windows`.",
      "levels": [
@@ -50,7 +58,7 @@ CRITERIA = [
          "Oversized windows",
          "Floor-to-ceiling windows or window walls",
      ]},
-    {"id": "renovation", "label": "New or renovated", "pass": 2, "weight": 6,
+    {"id": "renovation", "label": "New or renovated", "pass": 2, "weight": 6, "group": "ready",
      "help": "From photos: modern, renovated finishes score high; old and worn finishes score low.",
      "question": "Rate how new or recently renovated the interior of this apartment looks. "
                  "Use `photo_observations.finishes` and `photo_observations.condition`.",
@@ -60,7 +68,7 @@ CRITERIA = [
          "Recently renovated with modern finishes",
          "Brand-new construction or luxury finishes",
      ]},
-    {"id": "space", "label": "Spacious feel", "pass": 2, "weight": 4,
+    {"id": "space", "label": "Spacious feel", "pass": 2, "weight": 4, "group": "space",
      "help": "From photos: how roomy the apartment looks for New York.",
      "question": "Rate how spacious this apartment looks for New York City. "
                  "Use `photo_observations.space` and the facts in `listing`.",
@@ -85,11 +93,11 @@ PRESETS = [
     {"id": "balanced", "label": "Balanced", "help": "Set only your limits; the tool weighs everything else evenly.",
      "weights": dict(DEFAULT_WEIGHTS)},
     {"id": "budget", "label": "Best value", "help": "Rent and free months first.",
-     "weights": _preset(price=10, deal=7, neighborhood=5, size=5, light=5, renovation=4)},
+     "weights": _preset(price=10, value=10, deal=7, neighborhood=5, size=5, light=5, renovation=4)},
     {"id": "location", "label": "Location", "help": "Neighborhood and subway first.",
-     "weights": _preset(neighborhood=10, subway=9, lines=6, price=5, size=4)},
+     "weights": _preset(neighborhood=10, subway=9, travel=10, lines=6, price=5, size=4)},
     {"id": "light", "label": "Light and views", "help": "Daylight, views, big windows, and high floors first.",
-     "weights": _preset(light=10, views=9, windows=8, floor=7, price=5, renovation=5)},
+     "weights": _preset(sunlight=10, light=10, views=9, windows=8, floor=7, price=5, renovation=5)},
     {"id": "space", "label": "Space", "help": "Square feet, bedrooms, and a roomy feel first.",
      "weights": _preset(size=10, space=9, bedrooms=7, price=5)},
     {"id": "new", "label": "New and renovated", "help": "Modern finishes first.",
@@ -108,25 +116,41 @@ AMENITIES = {
     "gym": {"label": "Gym", "streeteasy": "gym", "zillow": "fit"},
 }
 
-DEFAULT_LIMITS = {
+
+def move_in_window(today=None):
+    """From two weeks to eight weeks from today."""
+    today = today or date.today()
+    return (today + timedelta(weeks=2)).isoformat(), (today + timedelta(weeks=8)).isoformat()
+
+
+_LIMITS = {
     "price_min": 0,
     "price_max": 7500,
     "beds_min": 1,
     "beds_max": 4,  # 4 means 4 or more.
     "baths_min": 1,
     "sqft_min": 0,
-    "move_in_from": "2026-10-20",
-    "move_in_by": "2026-11-15",
+    "move_in_from": None,  # Set by default_limits().
+    "move_in_by": None,
     "strict_move_in": False,
     "areas": DEFAULT_SEARCH_AREAS,
     "max_tier": 4,
     "max_walk_min": 15,
+    "max_travel_min": 0,  # Average minutes to your places. 0 means off.
     "no_ground_floor": False,
     "must_have": [],
     "sources": ["streeteasy", "zillow"],
     "include_building_groups": True,
     "use_net_effective": False,
 }
+
+
+def default_limits(today=None):
+    start, end = move_in_window(today)
+    return {**_LIMITS, "move_in_from": start, "move_in_by": end}
+
+
+DEFAULT_LIMITS = default_limits()  # For imports; a running server calls default_limits() for today's window.
 
 DEFAULT_SAFETY = {
     "page_loads_per_site": 1,
@@ -159,17 +183,20 @@ def clean_safety(safety):
 
 
 def clean_limits(limits):
-    out = dict(DEFAULT_LIMITS)
-    out.update({k: v for k, v in (limits or {}).items() if k in DEFAULT_LIMITS})
-    for key in ("price_min", "price_max", "beds_min", "beds_max", "sqft_min", "max_tier", "max_walk_min"):
+    defaults = default_limits()
+    out = dict(defaults)
+    out.update({k: v for k, v in (limits or {}).items() if k in defaults})
+    for key in ("price_min", "price_max", "beds_min", "beds_max", "sqft_min", "max_tier", "max_walk_min",
+                "max_travel_min"):
         try:
             out[key] = int(out[key])
         except (TypeError, ValueError):
-            out[key] = DEFAULT_LIMITS[key]
+            out[key] = defaults[key]
     try:
         out["baths_min"] = float(out["baths_min"])
     except (TypeError, ValueError):
-        out["baths_min"] = DEFAULT_LIMITS["baths_min"]
+        out["baths_min"] = defaults["baths_min"]
+    out["max_travel_min"] = max(0, min(90, out["max_travel_min"]))
     out["areas"] = [int(a) for a in out.get("areas") or [] if str(a).isdigit()] or list(DEFAULT_SEARCH_AREAS)
     out["must_have"] = [a for a in out.get("must_have") or [] if a in AMENITIES]
     out["sources"] = [s for s in out.get("sources") or [] if s in ("streeteasy", "zillow")]

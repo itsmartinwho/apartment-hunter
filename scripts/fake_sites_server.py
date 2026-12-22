@@ -1,21 +1,24 @@
 """The real server and pipeline with a fake Chrome that serves the synthetic sample pages (tests/fixtures).
 
 Use it to test the UI, including Search, preference previews and the human-check banner, without contacting
-listing sites or paid models. It uses a separate database, so your real data stays untouched.
+listing sites or paid models. It starts with an empty database in a temporary folder and reads nothing of yours
+(no .env, no HUNTER_HOME) unless you name a data folder to copy.
 
-uv run python scripts/fake_sites_server.py        # http://127.0.0.1:8778
+uv run python scripts/fake_sites_server.py                                        # http://127.0.0.1:8778
+uv run python scripts/fake_sites_server.py --copy-from ~/.apartment-hunter        # with a copy of saved data
 """
 
+import argparse
+import os
 import secrets
 import shutil
 import tempfile
 import threading
 import time
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 from apartment_hunter import server, vision
-from apartment_hunter.config import load_env, settings
+from apartment_hunter.config import STATIC
 from apartment_hunter.pipeline import Hunter
 from apartment_hunter.store import Store
 
@@ -44,7 +47,23 @@ def no_paid_models(*args, **kwargs):
     raise vision.VisionError("Photo inspection is disabled in the offline demo")
 
 
+def local_photos(listings):
+    """Swap the made-up CDN addresses for the demo photos, so looking at the page requests nothing from outside."""
+    files = sorted(p.name for p in (STATIC / "demo" / "photos").glob("*.webp"))
+    for number, listing in enumerate(listings):
+        for holder in (listing, listing.get("detail") or {}):
+            urls = holder.get("photos") or []
+            holder["photos"] = [f"/demo/photos/{files[(number * 5 + i) % len(files)]}"
+                                for i in range(len(urls))] if files else []
+    return listings
+
+
 class DemoApp(server.App):
+    def listings(self):
+        out = super().listings()
+        local_photos(out["listings"])
+        return out
+
     def post(self, path, body):
         if path == "/api/interpret":
             raise ValueError("The legacy priority model is disabled in the offline demo")
@@ -89,19 +108,27 @@ class FakeChrome:
 
 
 def main():
-    load_env()
+    parser = argparse.ArgumentParser(description="Apartment Hunter with fake Chrome, fake sites and fake models.")
+    parser.add_argument("--copy-from", metavar="FOLDER", type=Path, help="Start from a copy of FOLDER/hunter.db")
+    args = parser.parse_args()
     folder = Path(tempfile.mkdtemp(prefix="hunter-fake-"))
-    real = settings()["home"] / "hunter.db"
-    if real.exists():
-        shutil.copy(real, folder / "hunter.db")
+    if args.copy_from:
+        source = args.copy_from.expanduser() / "hunter.db"
+        if not source.is_file():
+            parser.error(f"No hunter.db in {args.copy_from}")
+        shutil.copy(source, folder / "hunter.db")
+    os.environ["HUNTER_HOME"] = str(folder)
+    # Stand-in keys so the page offers photo checks. Every model call is replaced below, so none is ever sent.
+    for name in ("TYPESAFE_API_KEY", "TEXT_MODEL_API_KEY", "VISION_API_KEY"):
+        os.environ[name] = "fake"
     store = Store(folder / "hunter.db")
     fake = FakeChrome()
     hunter = Hunter(store, chrome_factory=lambda: fake, observe=no_paid_models, judge=no_paid_models,
                     download=no_paid_models)
     app = DemoApp(store, hunter, interpret_preferences=demo_preferences)
     token = secrets.token_urlsafe(16)
-    httpd = ThreadingHTTPServer(("127.0.0.1", PORT), server.make_handler(app, token, PORT))
-    print(f"Fake-sites server: http://127.0.0.1:{PORT} (database copy in {folder})", flush=True)
+    httpd = server.PageServer(("127.0.0.1", PORT), server.make_handler(app, token, PORT))
+    print(f"Fake-sites server: http://127.0.0.1:{PORT} (database in {folder})", flush=True)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     try:
         while True:

@@ -12,10 +12,10 @@ import time
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from . import dedupe, enrich, jev, photos, scoring, vision
-from .chrome import Cancelled, Chrome, HumanCheckTimeout, SiteBlocked, launch_dedicated
+from . import dedupe, enrich, jev, photos, vision
+from .chrome import Cancelled, Chrome, ChromeUnavailable, HumanCheckTimeout, SiteBlocked, launch_dedicated
 from .config import settings
-from .criteria import clean_limits, clean_safety, clean_weights
+from .criteria import clean_limits, clean_safety
 from .sources import streeteasy, zillow
 from .store import now
 
@@ -295,6 +295,8 @@ class Hunter:
                                "cached_pages": cached, "error": str(error)}
                 self.log(str(error), "warn", site)
             except Exception as error:
+                if isinstance(error, ChromeUnavailable) and not found and not listings:
+                    raise  # Nothing was searched: this is a failure to report, not a last search to compare with.
                 stats[site] = {"found": len(listings), "total": total, "page_loads": loads, "error": str(error)[:200]}
                 self.log(f"{module.LABEL}: {error}", "error", site)
             stats[site]["page_loads"] = job.page_loads.get(site, 0)
@@ -440,20 +442,3 @@ class Hunter:
         if read and not job.cancel.is_set():
             self._inspect(job, read)
         job.message = f"Deep look done: {len(read)} listings read"
-
-    # Ranking.
-
-    def ranked(self, limits, weights, tiers):
-        limits, weights = clean_limits(limits), clean_weights(weights)
-        listings = self.store.all()
-        result = scoring.rank(listings, limits, weights, tiers or {})
-        last = self.store.last_run("search")
-        since = last["started"] if last else None
-        for listing in result["listings"]:
-            listing["is_new"] = bool(since and listing.get("first_seen", "") >= since)
-            module = SOURCES.get(listing.get("source"))
-            # These labels describe the CURRENT limits, even when no new search/page load was needed.
-            listing["unverified_must_have"] = module.unverified(limits) if hasattr(module, "unverified") else []
-        result["counts"] = {"total": len(listings), "shown": len(result["listings"]),
-                            "inspected": sum(1 for x in result["listings"] if x.get("inspection"))}
-        return result

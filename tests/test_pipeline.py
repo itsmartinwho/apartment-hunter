@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 from apartment_hunter import pipeline
-from apartment_hunter.chrome import HumanCheckTimeout
-from apartment_hunter.criteria import DEFAULT_LIMITS, DEFAULT_SAFETY, DEFAULT_WEIGHTS
+from apartment_hunter.chrome import ChromeUnavailable, HumanCheckTimeout
+from apartment_hunter.criteria import DEFAULT_LIMITS, DEFAULT_SAFETY
 from apartment_hunter.store import Store
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -85,6 +85,20 @@ def make(tmp_path, chrome=None, **kw):
     return hunter, fake
 
 
+def test_unreachable_chrome_fails_the_search_and_is_not_a_last_search(tmp_path):
+    class Closed(FakeChrome):
+        connected = False
+
+        def connect(self):
+            raise ChromeUnavailable("Chrome is closed. Open it, then try again.")
+
+    hunter, fake = make(tmp_path, chrome=Closed())
+    hunter.search(DEFAULT_LIMITS, DEFAULT_SAFETY)
+    job = wait(hunter)
+    assert (job.status, job.message) == ("failed", "Chrome is closed. Open it, then try again.")
+    assert not fake.loads and hunter.store.last_run("search") is None
+
+
 def test_search_reads_both_sites_with_one_load_each(tmp_path):
     hunter, fake = make(tmp_path)
     wait_job = hunter.search(DEFAULT_LIMITS, DEFAULT_SAFETY)
@@ -94,10 +108,11 @@ def test_search_reads_both_sites_with_one_load_each(tmp_path):
     stats = job.stats
     assert stats["streeteasy"]["found"] == 7 and stats["streeteasy"]["total"] == 1500
     assert stats["zillow"]["found"] == 15
-    ranked = hunter.ranked(DEFAULT_LIMITS, DEFAULT_WEIGHTS, {})
-    ids = {x["id"] for x in ranked["listings"]}
+    rows = hunter.store.all()
+    ids = {x["id"] for x in rows}
     assert "se:999" in ids and "se:9100001" in ids
-    assert ranked["counts"]["total"] == stats["listings"] and all(x["is_new"] for x in ranked["listings"])
+    started = hunter.store.last_run("search")["started"]
+    assert len(rows) == stats["listings"] and all(x["first_seen"] >= started for x in rows)
 
 
 def test_second_search_waits_the_safety_pause(tmp_path):
@@ -152,8 +167,8 @@ def test_inspect_stores_judgments_and_uses_cache(tmp_path):
     hunter.inspect(["se:9100001", "se:999"])
     job = wait(hunter)
     assert job.status == "done" and job.stats["inspected"] == 2
-    top = {x["id"]: x for x in hunter.ranked(DEFAULT_LIMITS, DEFAULT_WEIGHTS, {})["listings"]}
-    assert top["se:9100001"]["scores"]["views"] == 1.0 and top["se:9100001"]["inspection"]["photos_used"] == 1
+    top = hunter.store.get(["se:9100001"])[0]["inspection"]
+    assert top["judgments"]["views"]["score"] == 1.0 and top["photos_used"] == 1
     hunter.inspect(["se:9100001"])
     assert wait(hunter).stats["cached"] == 1
 
@@ -345,18 +360,6 @@ def test_deep_look_respects_search_cooldown(tmp_path):
     wait(hunter)
     assert len(fake.loads) == 2
     assert hunter.store.get(['se:9100001'])[0]['detail'] is None
-
-
-def test_unverified_amenities_follow_current_limits_without_a_search(tmp_path):
-    hunter, fake = make(tmp_path)
-    hunter.search(DEFAULT_LIMITS, DEFAULT_SAFETY)
-    wait(hunter)
-    result = hunter.ranked({**DEFAULT_LIMITS, 'must_have': ['doorman']}, DEFAULT_WEIGHTS, {})
-    zillow = [x for x in result['listings'] if x['source'] == 'zillow']
-    assert zillow and all('Doorman' in x['unverified_must_have'] for x in zillow)
-    result = hunter.ranked(DEFAULT_LIMITS, DEFAULT_WEIGHTS, {})
-    assert all(not x['unverified_must_have'] for x in result['listings'])
-    assert len(fake.loads) == 2
 
 
 def test_jev_multimodal_assets_and_direct_image_mode(tmp_path, monkeypatch):

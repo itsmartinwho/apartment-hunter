@@ -11,6 +11,7 @@ import subprocess
 import time
 import urllib.request
 from email.utils import parsedate_to_datetime
+from pathlib import Path
 from urllib.parse import urlparse
 
 HUMAN_TITLES = ("access to this page has been denied", "just a moment", "attention required", "are you a robot",
@@ -28,6 +29,25 @@ USER_DAEMON = "apartment-hunter-user"
 
 class ChromeUnavailable(RuntimeError):
     """Chrome cannot be reached or did not allow the connection."""
+
+
+def plain_reason(message):
+    """What the user can do about a failed connection, instead of the harness's own words."""
+    if message.startswith("permission-blocked"):
+        return "Chrome is waiting for your answer. Click Allow in Chrome, then try again."
+    if message.startswith("remote-debugging-setup"):
+        return ('Chrome opened a page with a checkbox. Tick "Allow remote debugging for this browser instance", '
+                "click Allow, then try again.")
+    if message.startswith("chrome-not-running"):
+        return "Chrome is closed. Open it, then try again."
+    try:  # The harness only names its log; the reason is the log's last words.
+        log = Path(message.rpartition(" -- check ")[2]).read_text(errors="replace")[-400:]
+    except OSError:
+        log = ""
+    if "Operation not permitted" in log:
+        return ("macOS does not let the app that started this tool reach your Chrome. Start the tool from Terminal, "
+                "or put CHROME_MODE=dedicated in the file .env to use a separate Chrome window.")
+    return "Chrome did not answer. Open Chrome, then try again."
 
 
 class HumanCheckTimeout(RuntimeError):
@@ -113,7 +133,7 @@ class Chrome:
             self._ensure(wait=CONNECT_WAIT)
         except Exception as error:  # Harness errors carry the fix, for example "click Allow".
             self.connected = False
-            raise ChromeUnavailable(str(error)) from None
+            raise ChromeUnavailable(plain_reason(str(error))) from None
         self.connected = True
 
     def cdp(self, method, session_id=None, timeout=None, **params):

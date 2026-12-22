@@ -1,0 +1,2018 @@
+[
+ {
+  "file": "p001.webp",
+  "set": "s01",
+  "order": 0,
+  "room": "living room",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-wooden-door-on-white-painted-wall-6GruB-1L9kE",
+  "observed": {
+   "view": "Trees and part of a building through a balcony door.",
+   "light": "Daylight from the far end; white walls stay evenly lit.",
+   "windows": "A glazed balcony door with a side window at the far end.",
+   "finishes": "Pale plank floor, white walls, edge of a beige drawer cabinet.",
+   "condition": "Empty and clean, with no visible wear.",
+   "space": "Long open room with a doorway to another room."
+  },
+  "scores": {
+   "views": 0.33,
+   "light": 0.66,
+   "windows": 0.5,
+   "renovation": 0.8,
+   "space": 0.5
+  }
+ },
+ {
+  "file": "p002.webp",
+  "set": "s01",
+  "order": 1,
+  "room": "kitchen",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-wooden-kitchen-cabinet-near-white-wall-1BQagGpWi7E",
+  "observed": {
+   "view": "Trees beyond the balcony door at the far end.",
+   "light": "Daylight from the balcony door plus recessed ceiling light.",
+   "windows": "One balcony door with a side window, far from the kitchen.",
+   "finishes": "Grey cabinets, white counter, steel appliances, plank floor.",
+   "condition": "Appliances and cabinets look new.",
+   "space": "Open plan with a wide clear floor beside the kitchen."
+  },
+  "scores": {
+   "views": 0.33,
+   "light": 0.66,
+   "windows": 0.33,
+   "renovation": 0.85,
+   "space": 0.66
+  }
+ },
+ {
+  "file": "p003.webp",
+  "set": "s01",
+  "order": 2,
+  "room": "bedroom",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-wooden-framed-glass-window-fbCqpQreg4Q",
+  "observed": {
+   "view": "Treetops and sky behind a black railing.",
+   "light": "Daylight from one large window facing the camera.",
+   "windows": "One tall two-pane window.",
+   "finishes": "White walls, white baseboards, pale plank floor.",
+   "condition": "Empty, freshly painted, no visible wear.",
+   "space": "Narrow rectangular room."
+  },
+  "scores": {
+   "views": 0.33,
+   "light": 0.66,
+   "windows": 0.5,
+   "renovation": 0.8,
+   "space": 0.25
+  }
+ },
+ {
+  "file": "p004.webp",
+  "set": "s02",
+  "order": 0,
+  "room": "living room",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-wooden-framed-glass-door-nQlVMCHPysY",
+  "observed": {
+   "view": "Trees and a neighboring building through the glass door.",
+   "light": "Bright daylight from a central glass door.",
+   "windows": "One wide sliding glass door.",
+   "finishes": "White walls, pale plank floor, ceiling soffit.",
+   "condition": "Empty and clean, with no visible wear.",
+   "space": "Wide, deep empty room."
+  },
+  "scores": {
+   "views": 0.33,
+   "light": 0.66,
+   "windows": 0.55,
+   "renovation": 0.8,
+   "space": 0.6
+  }
+ },
+ {
+  "file": "p005.webp",
+  "set": "s02",
+  "order": 1,
+  "room": "kitchen",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-and-brown-kitchen-cabinet-2fJB9gwnA6U",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Recessed ceiling lights and soft daylight from the left.",
+   "windows": "No window visible.",
+   "finishes": "Grey shaker cabinets, tile backsplash, steel appliances.",
+   "condition": "Looks new, with no visible wear.",
+   "space": "Open kitchen with wide floor and a hallway beyond."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.5,
+   "windows": 0.0,
+   "renovation": 0.85,
+   "space": 0.66
+  }
+ },
+ {
+  "file": "p006.webp",
+  "set": "s02",
+  "order": 2,
+  "room": "bedroom",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-wooden-framed-glass-window-5d-aYsO2g7U",
+  "observed": {
+   "view": "Trees and sky behind a black railing.",
+   "light": "Bright daylight from the large window on the right.",
+   "windows": "One large two-pane window.",
+   "finishes": "White walls, white baseboards, pale plank floor.",
+   "condition": "Empty and clean, with no visible wear.",
+   "space": "Medium-sized room with clear wall space."
+  },
+  "scores": {
+   "views": 0.33,
+   "light": 0.7,
+   "windows": 0.66,
+   "renovation": 0.8,
+   "space": 0.45
+  }
+ },
+ {
+  "file": "p007.webp",
+  "set": "s03",
+  "order": 0,
+  "room": "living room",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-wooden-framed-glass-window-Cu2xZLKgn10",
+  "observed": {
+   "view": "Green trees through a tall glass door with a glass guard.",
+   "light": "Daylight falls across the floor from the glass door.",
+   "windows": "One tall sliding glass door.",
+   "finishes": "White walls, pale plank floor, ceiling soffit.",
+   "condition": "Empty and clean, with no visible wear.",
+   "space": "Large open room with a doorway to another room."
+  },
+  "scores": {
+   "views": 0.33,
+   "light": 0.6,
+   "windows": 0.6,
+   "renovation": 0.8,
+   "space": 0.55
+  }
+ },
+ {
+  "file": "p008.webp",
+  "set": "s03",
+  "order": 1,
+  "room": "kitchen",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-and-silver-kitchen-counter-tskjZlV_Y08",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Bright, even light on white counters; pendant lamp.",
+   "windows": "No window visible.",
+   "finishes": "Grey cabinets, white counter, tile backsplash, steel appliances.",
+   "condition": "Looks new, with no visible wear.",
+   "space": "L-shaped kitchen with a counter peninsula."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.5,
+   "windows": 0.0,
+   "renovation": 0.85,
+   "space": 0.4
+  }
+ },
+ {
+  "file": "p009.webp",
+  "set": "s03",
+  "order": 2,
+  "room": "room",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-wall-paint-near-brown-wooden-parquet-floor-0H-aJ06IZw4",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Even light on white walls; its source is out of frame.",
+   "windows": "No window visible.",
+   "finishes": "White walls, outlets, plank floor, ceiling bulkhead.",
+   "condition": "Empty and clean.",
+   "space": "Small empty room."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.33,
+   "windows": 0.0,
+   "renovation": 0.75,
+   "space": 0.2
+  }
+ },
+ {
+  "file": "p010.webp",
+  "set": "s04",
+  "order": 0,
+  "room": "empty room",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/a-room-with-a-wood-floor-and-a-window-with-a-view-of-a-house-and-trees-SF9Nf6L9Hh0",
+  "observed": {
+   "view": "Neighboring houses, trees and sky.",
+   "light": "Daylight from one window and small ceiling lights.",
+   "windows": "One two-pane window set high on the wall.",
+   "finishes": "White walls, wood-look plank floor, recessed lights.",
+   "condition": "Empty and clean, with no visible wear.",
+   "space": "Roomy empty room."
+  },
+  "scores": {
+   "views": 0.35,
+   "light": 0.7,
+   "windows": 0.4,
+   "renovation": 0.75,
+   "space": 0.4
+  }
+ },
+ {
+  "file": "p011.webp",
+  "set": "s04",
+  "order": 1,
+  "room": "bedroom",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/a-room-with-windows-and-a-wood-floor-w3qPYsm7L6I",
+  "observed": {
+   "view": "A brick building, bare treetops and a dark sided wall.",
+   "light": "Sun patches on the floor from two windows.",
+   "windows": "Two windows on adjoining walls.",
+   "finishes": "White walls, wood-look plank floor, floor vent.",
+   "condition": "Empty and clean.",
+   "space": "Compact room."
+  },
+  "scores": {
+   "views": 0.3,
+   "light": 0.75,
+   "windows": 0.45,
+   "renovation": 0.75,
+   "space": 0.25
+  }
+ },
+ {
+  "file": "p012.webp",
+  "set": "s05",
+  "order": 0,
+  "room": "living room",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-and-brown-living-room-set-OEv3GG6WP-4",
+  "observed": {
+   "view": "Trees and rooftops beyond the balcony door.",
+   "light": "Bright daylight from the balcony door and a floor lamp.",
+   "windows": "A glazed door and tall window at the far end.",
+   "finishes": "White walls, plank floor, rug, furnished.",
+   "condition": "Looks recently finished.",
+   "space": "Comfortable room with a sofa and two armchairs."
+  },
+  "scores": {
+   "views": 0.45,
+   "light": 0.7,
+   "windows": 0.55,
+   "renovation": 0.82,
+   "space": 0.45
+  }
+ },
+ {
+  "file": "p013.webp",
+  "set": "s05",
+  "order": 1,
+  "room": "kitchen",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-microwave-oven-on-white-wooden-kitchen-cabinet-tUFogT8Mn8U",
+  "observed": {
+   "view": "Trees and sky through the far balcony door.",
+   "light": "Under-cabinet lighting plus daylight from the far end.",
+   "windows": "A glazed door and window at the far end.",
+   "finishes": "White shaker cabinets, steel appliances, plank floor.",
+   "condition": "Looks new.",
+   "space": "Long galley along one wall, open to the living area."
+  },
+  "scores": {
+   "views": 0.33,
+   "light": 0.66,
+   "windows": 0.33,
+   "renovation": 0.85,
+   "space": 0.45
+  }
+ },
+ {
+  "file": "p014.webp",
+  "set": "s05",
+  "order": 2,
+  "room": "bedroom",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-bed-linen-with-blue-throw-pillows-PgU7MbLlg6k",
+  "observed": {
+   "view": "Low houses, trees and blue sky.",
+   "light": "Bright daylight from a large window.",
+   "windows": "One large two-pane window.",
+   "finishes": "White walls, grey plank floor, ceiling vent.",
+   "condition": "Clean and new-looking.",
+   "space": "Fits a double bed, stool and drawer unit."
+  },
+  "scores": {
+   "views": 0.5,
+   "light": 0.75,
+   "windows": 0.66,
+   "renovation": 0.8,
+   "space": 0.4
+  }
+ },
+ {
+  "file": "p015.webp",
+  "set": "s06",
+  "order": 0,
+  "room": "living room",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-and-black-sofa-near-black-glass-coffee-table-LAPBUI0hc8w",
+  "observed": {
+   "view": "Street buildings and sky through the window.",
+   "light": "Bright daylight plus a round ceiling lamp.",
+   "windows": "One large window with sheer curtain.",
+   "finishes": "White walls, dark wood-look floor, rug.",
+   "condition": "Clean and well kept.",
+   "space": "Medium room with sofa, armchair and coffee table."
+  },
+  "scores": {
+   "views": 0.3,
+   "light": 0.62,
+   "windows": 0.45,
+   "renovation": 0.65,
+   "space": 0.42
+  }
+ },
+ {
+  "file": "p016.webp",
+  "set": "s06",
+  "order": 1,
+  "room": "kitchen",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-and-black-gas-range-oven-Au-tA9fpySY",
+  "observed": {
+   "view": "A small glimpse of trees past the living area.",
+   "light": "Ceiling lamp and daylight from the far room.",
+   "windows": "A window at the far end of the next room.",
+   "finishes": "Maple cabinets, white counters, steel appliances.",
+   "condition": "Kept in good order; cabinet style is a little older.",
+   "space": "Narrow galley kitchen open on one side."
+  },
+  "scores": {
+   "views": 0.15,
+   "light": 0.5,
+   "windows": 0.2,
+   "renovation": 0.55,
+   "space": 0.35
+  }
+ },
+ {
+  "file": "p017.webp",
+  "set": "s07",
+  "order": 0,
+  "room": "living room",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-round-table-with-chairs-PtJsGNST01M",
+  "observed": {
+   "view": "No clear view.",
+   "light": "Daylight makes bright patches on the floor.",
+   "windows": "The window itself is out of frame.",
+   "finishes": "Light wood floor, grey walls, globe pendant.",
+   "condition": "Clean and well maintained.",
+   "space": "Large open living and dining area."
+  },
+  "scores": {
+   "views": 0.45,
+   "light": 0.75,
+   "windows": 0.75,
+   "renovation": 0.7,
+   "space": 0.75
+  }
+ },
+ {
+  "file": "p018.webp",
+  "set": "s07",
+  "order": 1,
+  "room": "kitchen",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/brown-wooden-kitchen-cabinet-and-sink-oXOCQ4V1RxY",
+  "observed": {
+   "view": "Neighboring buildings seen through far windows.",
+   "light": "Under-cabinet strip and daylight from the far end.",
+   "windows": "A wall of windows at the far end.",
+   "finishes": "Wood and dark cabinets, dark counter, light wood floor.",
+   "condition": "Well maintained.",
+   "space": "Long kitchen open to a large dining and living area."
+  },
+  "scores": {
+   "views": 0.33,
+   "light": 0.6,
+   "windows": 0.66,
+   "renovation": 0.7,
+   "space": 0.75
+  }
+ },
+ {
+  "file": "p019.webp",
+  "set": "s07",
+  "order": 2,
+  "room": "bedroom",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-bed-linen-on-bed-5BV56SdvLmo",
+  "observed": {
+   "view": "Hazy sky and a neighboring tower.",
+   "light": "Flooded with daylight from a window wall.",
+   "windows": "Floor-to-ceiling-height window wall.",
+   "finishes": "Light wood floor, grey walls, upholstered headboard.",
+   "condition": "Clean and well maintained.",
+   "space": "Room for a bed and a sofa."
+  },
+  "scores": {
+   "views": 0.5,
+   "light": 0.9,
+   "windows": 0.9,
+   "renovation": 0.7,
+   "space": 0.7
+  }
+ },
+ {
+  "file": "p020.webp",
+  "set": "s08",
+  "order": 0,
+  "room": "living room",
+  "credit": "Irena Oze",
+  "credit_url": "https://unsplash.com/@iistyle",
+  "source_url": "https://unsplash.com/photos/cozy-modern-living-space-with-sofa-armchair-and-natural-light-5wMfBJqSqIg",
+  "observed": {
+   "view": "Rooftops and sky through two windows.",
+   "light": "Daylight from a side glazed door and far window.",
+   "windows": "A small far window and a tall glazed door at right.",
+   "finishes": "Grey walls, walnut shelving, patterned rug.",
+   "condition": "Recently fitted out.",
+   "space": "Narrow room, closely furnished."
+  },
+  "scores": {
+   "views": 0.3,
+   "light": 0.6,
+   "windows": 0.35,
+   "renovation": 0.85,
+   "space": 0.2
+  }
+ },
+ {
+  "file": "p021.webp",
+  "set": "s08",
+  "order": 1,
+  "room": "kitchen",
+  "credit": "Irena Oze",
+  "credit_url": "https://unsplash.com/@iistyle",
+  "source_url": "https://unsplash.com/photos/modern-kitchen-with-dark-wood-cabinets-and-speckled-countertops-xLEQEF3cC1s",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Soft light; mirrored upper wall reflects the room.",
+   "windows": "No window seen directly.",
+   "finishes": "Terrazzo counter, walnut and black cabinets, three stools.",
+   "condition": "New-looking.",
+   "space": "Compact kitchen with a breakfast bar."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.45,
+   "windows": 0.0,
+   "renovation": 0.9,
+   "space": 0.3
+  }
+ },
+ {
+  "file": "p022.webp",
+  "set": "s08",
+  "order": 2,
+  "room": "bedroom",
+  "credit": "Irena Oze",
+  "credit_url": "https://unsplash.com/@iistyle",
+  "source_url": "https://unsplash.com/photos/modern-bedroom-featuring-a-bed-white-wardrobe-and-window-eeoQBGB-pYg",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Daylight through a window above the bed.",
+   "windows": "One small window with a lowered blind.",
+   "finishes": "White wardrobes, wood headboard panel, mirror strip.",
+   "condition": "New-looking.",
+   "space": "Very tight room; the bed nearly fills it."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.5,
+   "windows": 0.15,
+   "renovation": 0.85,
+   "space": 0.05
+  }
+ },
+ {
+  "file": "p023.webp",
+  "set": "s09",
+  "order": 0,
+  "room": "living room",
+  "credit": "Raphael (Ajani Kamali Akio)",
+  "credit_url": "https://unsplash.com/@akasm",
+  "source_url": "https://unsplash.com/photos/modern-living-room-with-sofa-and-chairs-uJcEc76dzH8",
+  "observed": {
+   "view": "Little visible through the glass door.",
+   "light": "Daylight from a sliding door and a ceiling lamp.",
+   "windows": "One tall sliding glass door.",
+   "finishes": "Taupe walls, dark plank floor, two doorways.",
+   "condition": "Clean, plain and fairly recent.",
+   "space": "Long narrow living room."
+  },
+  "scores": {
+   "views": 0.3,
+   "light": 0.55,
+   "windows": 0.5,
+   "renovation": 0.65,
+   "space": 0.35
+  }
+ },
+ {
+  "file": "p024.webp",
+  "set": "s09",
+  "order": 1,
+  "room": "bedroom",
+  "credit": "Raphael (Ajani Kamali Akio)",
+  "credit_url": "https://unsplash.com/@akasm",
+  "source_url": "https://unsplash.com/photos/bedroom-with-tufted-headboard-and-open-closet-6qZDnrwcIQI",
+  "observed": {
+   "view": "Pale buildings behind a shade.",
+   "light": "Window light and a lit bedside lamp.",
+   "windows": "One tall window behind the headboard.",
+   "finishes": "Taupe walls, white closet door, open closet.",
+   "condition": "Clean and well kept.",
+   "space": "Small room; bed and closet fill it."
+  },
+  "scores": {
+   "views": 0.3,
+   "light": 0.55,
+   "windows": 0.45,
+   "renovation": 0.65,
+   "space": 0.2
+  }
+ },
+ {
+  "file": "p025.webp",
+  "set": "s10",
+  "order": 0,
+  "room": "kitchen",
+  "credit": "Raphael (Ajani Kamali Akio)",
+  "credit_url": "https://unsplash.com/@akasm",
+  "source_url": "https://unsplash.com/photos/modern-kitchen-with-island-and-bar-stools-vu2tMPXiRI4",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Ceiling spots and recessed lights.",
+   "windows": "No window visible.",
+   "finishes": "Wood-look floor, white cabinets, island with stools.",
+   "condition": "New-looking.",
+   "space": "Compact open kitchen next to the entry door."
+  },
+  "scores": {
+   "views": 0,
+   "light": 0.4,
+   "windows": 0,
+   "renovation": 0.85,
+   "space": 0.35
+  }
+ },
+ {
+  "file": "p026.webp",
+  "set": "s10",
+  "order": 1,
+  "room": "kitchen",
+  "credit": "Raphael (Ajani Kamali Akio)",
+  "credit_url": "https://unsplash.com/@akasm",
+  "source_url": "https://unsplash.com/photos/modern-kitchen-island-with-bar-stools-and-appliances-8L3sarFsV8E",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Artificial light from spots and recessed lamps.",
+   "windows": "No window visible.",
+   "finishes": "Dark counter island, white cabinets, steel fridge.",
+   "condition": "New-looking.",
+   "space": "Compact kitchen with a two-sided island."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.4,
+   "windows": 0.0,
+   "renovation": 0.85,
+   "space": 0.3
+  }
+ },
+ {
+  "file": "p027.webp",
+  "set": "s11",
+  "order": 0,
+  "room": "studio",
+  "credit": "Aquilion Property",
+  "credit_url": "https://unsplash.com/@aquilionproperty",
+  "source_url": "https://unsplash.com/photos/a-kitchen-with-a-table-and-chairs-in-it-NoPzk4m4jHc",
+  "observed": {
+   "view": "Pale facades faintly seen through balcony doors.",
+   "light": "Daylight from two tall doors and under-cabinet light.",
+   "windows": "Two tall glazed doors.",
+   "finishes": "Wood-look floor, white cabinets, green tile backsplash.",
+   "condition": "Recently renovated.",
+   "space": "One long room for bed, table and kitchen."
+  },
+  "scores": {
+   "views": 0.25,
+   "light": 0.6,
+   "windows": 0.55,
+   "renovation": 0.85,
+   "space": 0.3
+  }
+ },
+ {
+  "file": "p028.webp",
+  "set": "s11",
+  "order": 1,
+  "room": "studio",
+  "credit": "Aquilion Property",
+  "credit_url": "https://unsplash.com/@aquilionproperty",
+  "source_url": "https://unsplash.com/photos/a-room-with-a-table-chairs-and-a-television-hrY-pZqFGyI",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Warm light from lamps and daylight from the left.",
+   "windows": "No window visible.",
+   "finishes": "Wood-look floor, white cabinets, green tile, wall AC unit.",
+   "condition": "Recently renovated.",
+   "space": "Compact kitchen and dining corner."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.5,
+   "windows": 0.0,
+   "renovation": 0.85,
+   "space": 0.25
+  }
+ },
+ {
+  "file": "p029.webp",
+  "set": "s12",
+  "order": 0,
+  "room": "living room",
+  "credit": "Zac Gudakov",
+  "credit_url": "https://unsplash.com/@zacgudakov",
+  "source_url": "https://unsplash.com/photos/red-chair-near-white-table-pJClFZuRc3c",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Bright even light on white walls and an arc lamp.",
+   "windows": "No outside window visible.",
+   "finishes": "Grey plank floor, pass-through kitchen bar.",
+   "condition": "Clean and fairly recent.",
+   "space": "Medium room with dining table and sofa; high ceiling."
+  },
+  "scores": {
+   "views": 0,
+   "light": 0.5,
+   "windows": 0.25,
+   "renovation": 0.65,
+   "space": 0.55
+  }
+ },
+ {
+  "file": "p030.webp",
+  "set": "s12",
+  "order": 1,
+  "room": "living room",
+  "credit": "Zac Gudakov",
+  "credit_url": "https://unsplash.com/@zacgudakov",
+  "source_url": "https://unsplash.com/photos/black-and-gray-sectional-couch-Xl4irfaAg5M",
+  "observed": {
+   "view": "No view; blinds cover the doors.",
+   "light": "Even light; arc lamp and a sloped white ceiling.",
+   "windows": "A double glazed door with blinds closed.",
+   "finishes": "Grey plank floor, white walls, patterned rug.",
+   "condition": "Clean and fairly recent.",
+   "space": "Roomy, with dining and seating areas."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.5,
+   "windows": 0.3,
+   "renovation": 0.65,
+   "space": 0.6
+  }
+ },
+ {
+  "file": "p031.webp",
+  "set": "s13",
+  "order": 0,
+  "room": "living room",
+  "credit": "Francesca Tosolini",
+  "credit_url": "https://unsplash.com/@fromitaly",
+  "source_url": "https://unsplash.com/photos/clear-glass-top-table-and-three-chairs-ykK7DS6vueg",
+  "observed": {
+   "view": "City towers and bare trees.",
+   "light": "Bright daylight from corner windows.",
+   "windows": "Wide corner window band.",
+   "finishes": "Beige walls, grey carpet, baseboard heater.",
+   "condition": "Clean and well kept, somewhat older building.",
+   "space": "Medium room with dining table and seating."
+  },
+  "scores": {
+   "views": 0.62,
+   "light": 0.7,
+   "windows": 0.66,
+   "renovation": 0.5,
+   "space": 0.4
+  }
+ },
+ {
+  "file": "p032.webp",
+  "set": "s13",
+  "order": 1,
+  "room": "kitchen",
+  "credit": "Francesca Tosolini",
+  "credit_url": "https://unsplash.com/@fromitaly",
+  "source_url": "https://unsplash.com/photos/white-and-beige-marble-top-table-21xbUDIN8ao",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Warm lamps under cabinets and soft room light.",
+   "windows": "No window visible.",
+   "finishes": "Red-brown cabinets, granite counter, wood floor, carpet.",
+   "condition": "Clean but an older style.",
+   "space": "Small kitchen behind a counter."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.4,
+   "windows": 0.0,
+   "renovation": 0.4,
+   "space": 0.25
+  }
+ },
+ {
+  "file": "p033.webp",
+  "set": "s13",
+  "order": 2,
+  "room": "living room",
+  "credit": "Francesca Tosolini",
+  "credit_url": "https://unsplash.com/@fromitaly",
+  "source_url": "https://unsplash.com/photos/white-table-lamp-5o7ShX3cmmI",
+  "observed": {
+   "view": "Towers, street trees and cloudy sky.",
+   "light": "Strong daylight from two window walls.",
+   "windows": "Large corner windows with blinds raised.",
+   "finishes": "Beige walls, grey carpet, baseboard heater.",
+   "condition": "Well kept, older window frames.",
+   "space": "A corner with desk and chair."
+  },
+  "scores": {
+   "views": 0.66,
+   "light": 0.75,
+   "windows": 0.66,
+   "renovation": 0.5,
+   "space": 0.35
+  }
+ },
+ {
+  "file": "p034.webp",
+  "set": "s14",
+  "order": 0,
+  "room": "living room",
+  "credit": "Francesca Tosolini",
+  "credit_url": "https://unsplash.com/@fromitaly",
+  "source_url": "https://unsplash.com/photos/rectangular-brown-wooden-coffee-table-and-gray-3-seat-sofa-DmOhItSo49k",
+  "observed": {
+   "view": "No clear view.",
+   "light": "Warm daylight and recessed ceiling lights.",
+   "windows": "A kitchen window at the far left.",
+   "finishes": "Light wood floor, wood trim, maple cabinets.",
+   "condition": "Well maintained.",
+   "space": "Open living, dining and kitchen area."
+  },
+  "scores": {
+   "views": 0.15,
+   "light": 0.65,
+   "windows": 0.33,
+   "renovation": 0.55,
+   "space": 0.66
+  }
+ },
+ {
+  "file": "p035.webp",
+  "set": "s14",
+  "order": 1,
+  "room": "living room",
+  "credit": "Francesca Tosolini",
+  "credit_url": "https://unsplash.com/@fromitaly",
+  "source_url": "https://unsplash.com/photos/brown-wooden-themed-living-room-yYUu4R4Wuwk",
+  "observed": {
+   "view": "Little visible beyond the small windows.",
+   "light": "Warm light from several small windows and ceiling spots.",
+   "windows": "Small upper windows and two kitchen windows.",
+   "finishes": "Tiled fireplace, wood trim, light wood floor.",
+   "condition": "Well maintained, traditional finishes.",
+   "space": "Open room with seating, dining and kitchen."
+  },
+  "scores": {
+   "views": 0.15,
+   "light": 0.65,
+   "windows": 0.33,
+   "renovation": 0.55,
+   "space": 0.66
+  }
+ },
+ {
+  "file": "p036.webp",
+  "set": "s15",
+  "order": 0,
+  "room": "living room",
+  "credit": "Lisa Anna",
+  "credit_url": "https://unsplash.com/@lisaanna195",
+  "source_url": "https://unsplash.com/photos/an-empty-room-with-hard-wood-floors-and-white-walls-ITA4ysSN8xA",
+  "observed": {
+   "view": "Neighboring rooftops and pale sky.",
+   "light": "Bright daylight along the window wall.",
+   "windows": "Two windows and a glazed balcony door.",
+   "finishes": "Wood floor, white walls, radiator under window.",
+   "condition": "Empty, clean, slightly older fittings.",
+   "space": "Very large empty room."
+  },
+  "scores": {
+   "views": 0.4,
+   "light": 0.62,
+   "windows": 0.4,
+   "renovation": 0.5,
+   "space": 0.82
+  }
+ },
+ {
+  "file": "p037.webp",
+  "set": "s15",
+  "order": 1,
+  "room": "empty room",
+  "credit": "Alex Tyson",
+  "credit_url": "https://unsplash.com/@alextyson195",
+  "source_url": "https://unsplash.com/photos/an-empty-room-with-hard-wood-floors-and-white-walls-OFzyANwBIwM",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Soft daylight from behind the camera.",
+   "windows": "No window visible.",
+   "finishes": "Orange-toned wood floor, white walls, doors to a hall.",
+   "condition": "Empty and clean.",
+   "space": "Large empty room."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.5,
+   "windows": 0.0,
+   "renovation": 0.5,
+   "space": 0.75
+  }
+ },
+ {
+  "file": "p038.webp",
+  "set": "s16",
+  "order": 0,
+  "room": "living room",
+  "credit": "Lisa Anna",
+  "credit_url": "https://unsplash.com/@lisaanna195",
+  "source_url": "https://unsplash.com/photos/an-empty-room-with-a-wood-floor-and-white-walls-X1RXug4v4gc",
+  "observed": {
+   "view": "Bare trees and white sky.",
+   "light": "Very bright, even daylight.",
+   "windows": "Two narrow tall windows.",
+   "finishes": "Pale plank floor, white walls, kitchen units at right.",
+   "condition": "Empty, new-looking.",
+   "space": "Very large open room."
+  },
+  "scores": {
+   "views": 0.35,
+   "light": 0.7,
+   "windows": 0.33,
+   "renovation": 0.8,
+   "space": 0.7
+  }
+ },
+ {
+  "file": "p039.webp",
+  "set": "s16",
+  "order": 1,
+  "room": "bedroom",
+  "credit": "Lisa Anna",
+  "credit_url": "https://unsplash.com/@lisaanna195",
+  "source_url": "https://unsplash.com/photos/an-empty-room-with-white-walls-and-wood-floors-HVjcYmo40nQ",
+  "observed": {
+   "view": "Treetops and white sky.",
+   "light": "Soft daylight from one window.",
+   "windows": "One tall window.",
+   "finishes": "Pale plank floor, white walls, ceiling beam box.",
+   "condition": "Empty and new-looking.",
+   "space": "Medium-sized room."
+  },
+  "scores": {
+   "views": 0.35,
+   "light": 0.6,
+   "windows": 0.33,
+   "renovation": 0.8,
+   "space": 0.45
+  }
+ },
+ {
+  "file": "p040.webp",
+  "set": "s17",
+  "order": 0,
+  "room": "empty room",
+  "credit": "Lisa Anna",
+  "credit_url": "https://unsplash.com/@lisaanna195",
+  "source_url": "https://unsplash.com/photos/an-empty-room-with-hard-wood-floors-and-white-walls-LqHTatyOVfA",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Daylight from a side window lights the floor.",
+   "windows": "One window on the right wall, seen at an angle.",
+   "finishes": "Wood floor, cream walls, glazed door, ceiling lamp.",
+   "condition": "Empty, clean, older fittings.",
+   "space": "Roomy empty room."
+  },
+  "scores": {
+   "views": 0.2,
+   "light": 0.55,
+   "windows": 0.28,
+   "renovation": 0.48,
+   "space": 0.55
+  }
+ },
+ {
+  "file": "p041.webp",
+  "set": "s17",
+  "order": 1,
+  "room": "bedroom",
+  "credit": "Alex Tyson",
+  "credit_url": "https://unsplash.com/@alextyson195",
+  "source_url": "https://unsplash.com/photos/an-empty-room-with-hard-wood-floors-and-a-window-_UZddLgqz5M",
+  "observed": {
+   "view": "A neighboring roof through the window.",
+   "light": "Daylight from one window on the left.",
+   "windows": "One standard window.",
+   "finishes": "Orange wood floor, white walls, white closet fronts.",
+   "condition": "Empty and clean.",
+   "space": "Medium-sized room."
+  },
+  "scores": {
+   "views": 0.25,
+   "light": 0.55,
+   "windows": 0.25,
+   "renovation": 0.5,
+   "space": 0.45
+  }
+ },
+ {
+  "file": "p042.webp",
+  "set": "s18",
+  "order": 0,
+  "room": "studio",
+  "credit": "Marc Wieland",
+  "credit_url": "https://unsplash.com/@mawiswiss",
+  "source_url": "https://unsplash.com/photos/modern-bedroom-with-a-desk-and-city-view-t8kYx7Xvy0U",
+  "observed": {
+   "view": "Towers seen through a window wall.",
+   "light": "Daylight from the far end; darker near the desk.",
+   "windows": "Floor-to-ceiling window wall with dark frames.",
+   "finishes": "Dark tile floor, white walls, wood desk.",
+   "condition": "Recent finishes, lived in.",
+   "space": "Long narrow room with bed and desk."
+  },
+  "scores": {
+   "views": 0.66,
+   "light": 0.6,
+   "windows": 0.92,
+   "renovation": 0.7,
+   "space": 0.38
+  }
+ },
+ {
+  "file": "p043.webp",
+  "set": "s18",
+  "order": 1,
+  "room": "bedroom",
+  "credit": "Marc Wieland",
+  "credit_url": "https://unsplash.com/@mawiswiss",
+  "source_url": "https://unsplash.com/photos/modern-bedroom-with-large-window-and-city-view-tCP55pYoiJg",
+  "observed": {
+   "view": "Many high-rise towers close by.",
+   "light": "Daylight from a full window wall.",
+   "windows": "Floor-to-ceiling windows with dark frames.",
+   "finishes": "Dark tile floor, rug, white walls.",
+   "condition": "Recent finishes.",
+   "space": "Fits a large bed and TV bench."
+  },
+  "scores": {
+   "views": 0.66,
+   "light": 0.65,
+   "windows": 0.95,
+   "renovation": 0.7,
+   "space": 0.4
+  }
+ },
+ {
+  "file": "p044.webp",
+  "set": "s19",
+  "order": 0,
+  "room": "room",
+  "credit": "Frolicsome Fairy",
+  "credit_url": "https://unsplash.com/@frolicsomefairy",
+  "source_url": "https://unsplash.com/photos/a-room-with-two-windows-and-a-table-V3HDaP5ec7M",
+  "observed": {
+   "view": "Autumn trees and sky through bay windows.",
+   "light": "Dim room; light comes only from the windows.",
+   "windows": "Three tall sash windows in a bay, one with an AC unit.",
+   "finishes": "Lace curtain, painted trim, plants.",
+   "condition": "Old windows and worn-looking trim.",
+   "space": "Small bay corner with a standing desk."
+  },
+  "scores": {
+   "views": 0.35,
+   "light": 0.23,
+   "windows": 0.38,
+   "renovation": 0.18,
+   "space": 0.23
+  }
+ },
+ {
+  "file": "p045.webp",
+  "set": "s19",
+  "order": 1,
+  "room": "room",
+  "credit": "Frolicsome Fairy",
+  "credit_url": "https://unsplash.com/@frolicsomefairy",
+  "source_url": "https://unsplash.com/photos/a-window-with-a-view-of-a-tree-outside-aO2Ys5UO2uQ",
+  "observed": {
+   "view": "Orange autumn foliage and sky.",
+   "light": "Dim interior with low evening light.",
+   "windows": "One tall sash window with lace curtain.",
+   "finishes": "Painted window trim and a deep sill.",
+   "condition": "Older, with scuffed paint on the sill.",
+   "space": "Only the window wall is visible."
+  },
+  "scores": {
+   "views": 0.33,
+   "light": 0.2,
+   "windows": 0.3,
+   "renovation": 0.15,
+   "space": 0.2
+  }
+ },
+ {
+  "file": "p046.webp",
+  "set": "s20",
+  "order": 0,
+  "room": "bedroom",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-bed-with-white-bed-linen-AJCs3SvOzRg",
+  "observed": {
+   "view": "Treetops and sky through high windows.",
+   "light": "Bright daylight and recessed lights.",
+   "windows": "A band of high windows and a shaded tall window.",
+   "finishes": "Light wood floor, white walls, woven pendant.",
+   "condition": "New-looking.",
+   "space": "Large bedroom with a chair beside the bed."
+  },
+  "scores": {
+   "views": 0.35,
+   "light": 0.78,
+   "windows": 0.47,
+   "renovation": 0.9,
+   "space": 0.8
+  }
+ },
+ {
+  "file": "p047.webp",
+  "set": "s20",
+  "order": 1,
+  "room": "bedroom",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-bed-linen-with-pillows-o0JN8_JwMus",
+  "observed": {
+   "view": "Treetops and sky through high windows.",
+   "light": "Bright, even light.",
+   "windows": "A band of high windows.",
+   "finishes": "Light wood floor, white walls, wall AC unit.",
+   "condition": "New-looking.",
+   "space": "Large bedroom with a hallway beyond."
+  },
+  "scores": {
+   "views": 0.35,
+   "light": 0.75,
+   "windows": 0.4,
+   "renovation": 0.9,
+   "space": 0.8
+  }
+ },
+ {
+  "file": "p048.webp",
+  "set": "s21",
+  "order": 0,
+  "room": "bedroom",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-bed-linen-with-2-white-pillows-xON7AlJZemw",
+  "observed": {
+   "view": "Trees, low brick buildings and blue sky.",
+   "light": "Bright daylight from a large window.",
+   "windows": "One large two-pane window.",
+   "finishes": "White walls, pale floor, framed prints.",
+   "condition": "Clean and new-looking.",
+   "space": "Medium-large room with a double bed."
+  },
+  "scores": {
+   "views": 0.45,
+   "light": 0.75,
+   "windows": 0.63,
+   "renovation": 0.85,
+   "space": 0.5
+  }
+ },
+ {
+  "file": "p049.webp",
+  "set": "s21",
+  "order": 1,
+  "room": "bedroom",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/white-bed-with-white-and-black-throw-pillows-0jmXOqUhpTQ",
+  "observed": {
+   "view": "Trees and sky behind a black railing.",
+   "light": "Bright daylight from a large window.",
+   "windows": "One large two-pane window.",
+   "finishes": "White walls, pale floor, grey headboard.",
+   "condition": "Clean and new-looking.",
+   "space": "Medium room with a double bed."
+  },
+  "scores": {
+   "views": 0.33,
+   "light": 0.75,
+   "windows": 0.66,
+   "renovation": 0.85,
+   "space": 0.45
+  }
+ },
+ {
+  "file": "p050.webp",
+  "set": "s22",
+  "order": 0,
+  "room": "bedroom",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/a-bedroom-with-a-large-bed-and-a-painting-on-the-wall-WD5DLxQ05Xo",
+  "observed": {
+   "view": "A neighboring house and a bit of sky.",
+   "light": "Bright, even light with ceiling spots.",
+   "windows": "One standard window.",
+   "finishes": "Grey walls, wood floor, patterned bedding.",
+   "condition": "Clean and well kept.",
+   "space": "Medium room with two nightstands."
+  },
+  "scores": {
+   "views": 0.2,
+   "light": 0.66,
+   "windows": 0.28,
+   "renovation": 0.65,
+   "space": 0.52
+  }
+ },
+ {
+  "file": "p051.webp",
+  "set": "s22",
+  "order": 1,
+  "room": "bedroom",
+  "credit": "Point3D Commercial Imaging Ltd.",
+  "credit_url": "https://unsplash.com/@3dottawa",
+  "source_url": "https://unsplash.com/photos/a-bedroom-with-a-bed-nightstands-and-a-painting-on-the-wall-BRlTTAPR8qk",
+  "observed": {
+   "view": "No clear view.",
+   "light": "Bright, even light from the right.",
+   "windows": "A window at the right edge.",
+   "finishes": "Grey walls, wood floor, shag rug, floor vent.",
+   "condition": "Clean and well kept.",
+   "space": "Medium-large room with a doorway to a hall."
+  },
+  "scores": {
+   "views": 0.1,
+   "light": 0.66,
+   "windows": 0.3,
+   "renovation": 0.65,
+   "space": 0.55
+  }
+ },
+ {
+  "file": "p052.webp",
+  "set": null,
+  "order": 0,
+  "room": "living room",
+  "credit": "deborah cortelazzi",
+  "credit_url": "https://unsplash.com/@deborah_cortelazzi",
+  "source_url": "https://unsplash.com/photos/tidy-room-filled-with-furnitures-gREquCUXQLI",
+  "observed": {
+   "view": "An orange building facade across the way.",
+   "light": "Bright daylight and sun on the floor.",
+   "windows": "A large dark-framed window.",
+   "finishes": "Pale floor, taupe kitchen units, white walls.",
+   "condition": "Recently renovated.",
+   "space": "Compact open room with kitchen and dining table."
+  },
+  "scores": {
+   "views": 0.3,
+   "light": 0.75,
+   "windows": 0.66,
+   "renovation": 0.75,
+   "space": 0.3
+  }
+ },
+ {
+  "file": "p053.webp",
+  "set": null,
+  "order": 0,
+  "room": "empty room",
+  "credit": "Christian Lue",
+  "credit_url": "https://unsplash.com/@christianlue",
+  "source_url": "https://unsplash.com/photos/empty-room-with-wooden-floor-and-large-window-4YhNRgL59Fc",
+  "observed": {
+   "view": "Windows of the building across the street.",
+   "light": "Low warm light; walls are shadowed.",
+   "windows": "Three tall casements side by side.",
+   "finishes": "Worn-toned wood floor, radiator, wood window bench.",
+   "condition": "Old, with scuffed walls.",
+   "space": "Medium-sized empty room."
+  },
+  "scores": {
+   "views": 0.3,
+   "light": 0.4,
+   "windows": 0.5,
+   "renovation": 0.15,
+   "space": 0.45
+  }
+ },
+ {
+  "file": "p054.webp",
+  "set": null,
+  "order": 0,
+  "room": "kitchen",
+  "credit": "Evy Prentice",
+  "credit_url": "https://unsplash.com/@evy_prentice",
+  "source_url": "https://unsplash.com/photos/white-front-load-washing-machine-rJe9rkOvBWY",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Bright light from a window at the right.",
+   "windows": "A small window with a blind.",
+   "finishes": "White cabinets, mosaic tile, wood counter, washer.",
+   "condition": "Tidy, somewhat older.",
+   "space": "Very small galley corner."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.55,
+   "windows": 0.1,
+   "renovation": 0.45,
+   "space": 0.1
+  }
+ },
+ {
+  "file": "p055.webp",
+  "set": null,
+  "order": 0,
+  "room": "living room",
+  "credit": "MD SHAFAAT HOSSAIN",
+  "credit_url": "https://unsplash.com/@sha99hossain",
+  "source_url": "https://unsplash.com/photos/a-living-room-with-a-couch-a-table-and-a-window-Sy8uuOlRDQU",
+  "observed": {
+   "view": "A stone wall through the window bars.",
+   "light": "Soft daylight from the window.",
+   "windows": "One tall narrow casement window.",
+   "finishes": "White walls, rug, wood floor edge.",
+   "condition": "Clean and freshly painted.",
+   "space": "Small living room with sofa and two tables."
+  },
+  "scores": {
+   "views": 0.15,
+   "light": 0.55,
+   "windows": 0.25,
+   "renovation": 0.65,
+   "space": 0.25
+  }
+ },
+ {
+  "file": "p056.webp",
+  "set": null,
+  "order": 0,
+  "room": "studio",
+  "credit": "Joseph Albanese",
+  "credit_url": "https://unsplash.com/@jpa",
+  "source_url": "https://unsplash.com/photos/brown-wooden-table-xx0oSB1YxRE",
+  "observed": {
+   "view": "Pale neighboring buildings, washed out.",
+   "light": "Dark interior with bright windows behind.",
+   "windows": "Two dark-framed windows.",
+   "finishes": "Raw concrete walls and ceiling, wood floor.",
+   "condition": "Rough unfinished-look surfaces.",
+   "space": "Cluttered single room with alcove bed."
+  },
+  "scores": {
+   "views": 0.3,
+   "light": 0.25,
+   "windows": 0.5,
+   "renovation": 0.3,
+   "space": 0.3
+  }
+ },
+ {
+  "file": "p057.webp",
+  "set": null,
+  "order": 0,
+  "room": "kitchen",
+  "credit": "Naomi Hébert",
+  "credit_url": "https://unsplash.com/@naomish",
+  "source_url": "https://unsplash.com/photos/gray-steel-3-door-refrigerator-near-modular-kitchen-MP0bgaS_d1c",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Bright light on white cabinets; two pendants.",
+   "windows": "No window visible.",
+   "finishes": "White cabinets, black tile, dark wood floor, steel fridge.",
+   "condition": "Recently renovated.",
+   "space": "Medium kitchen with an island and stools."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.55,
+   "windows": 0.0,
+   "renovation": 0.75,
+   "space": 0.45
+  }
+ },
+ {
+  "file": "p058.webp",
+  "set": null,
+  "order": 0,
+  "room": "bedroom",
+  "credit": "Andrea Davis",
+  "credit_url": "https://unsplash.com/@andreaedavis",
+  "source_url": "https://unsplash.com/photos/white-bed-linen-on-bed-NngNVT74o6s",
+  "observed": {
+   "view": "City skyline with towers and a construction site.",
+   "light": "Soft daylight from a large window.",
+   "windows": "One large window filling the end wall.",
+   "finishes": "Grey panel walls, built-in bed with drawers.",
+   "condition": "Recent built-ins.",
+   "space": "Extremely narrow room, bed spans the width."
+  },
+  "scores": {
+   "views": 0.8,
+   "light": 0.55,
+   "windows": 0.8,
+   "renovation": 0.7,
+   "space": 0.02
+  }
+ },
+ {
+  "file": "p059.webp",
+  "set": null,
+  "order": 0,
+  "room": "kitchen",
+  "credit": "Lisa Anna",
+  "credit_url": "https://unsplash.com/@lisaanna195",
+  "source_url": "https://unsplash.com/photos/a-kitchen-with-a-stove-top-oven-next-to-a-window-SJKW56vPqhU",
+  "observed": {
+   "view": "Pale buildings through the window at right.",
+   "light": "Daylight from the side window.",
+   "windows": "One tall window at the right.",
+   "finishes": "White mosaic tile, open wood shelves, steel hood.",
+   "condition": "Kept up, with older range.",
+   "space": "Very small one-wall kitchen."
+  },
+  "scores": {
+   "views": 0.25,
+   "light": 0.55,
+   "windows": 0.3,
+   "renovation": 0.45,
+   "space": 0.1
+  }
+ },
+ {
+  "file": "p060.webp",
+  "set": null,
+  "order": 0,
+  "room": "empty room",
+  "credit": "Alicia Christin Gerald",
+  "credit_url": "https://unsplash.com/@allysphotos",
+  "source_url": "https://unsplash.com/photos/empty-room-with-light-green-walls-wooden-floor-and-window-0-vZHPAbfS4",
+  "observed": {
+   "view": "Trees and a white building.",
+   "light": "Dim room; light stays near the window.",
+   "windows": "One wide dark-framed window.",
+   "finishes": "Sage walls, white baseboard, wood-look floor.",
+   "condition": "Clean and plain.",
+   "space": "Small empty corner of a room."
+  },
+  "scores": {
+   "views": 0.33,
+   "light": 0.25,
+   "windows": 0.35,
+   "renovation": 0.5,
+   "space": 0.2
+  }
+ },
+ {
+  "file": "p061.webp",
+  "set": null,
+  "order": 0,
+  "room": "studio",
+  "credit": "Andrea Davis",
+  "credit_url": "https://unsplash.com/@andreaedavis",
+  "source_url": "https://unsplash.com/photos/brown-wooden-chair-near-white-wooden-door-7450hH--84M",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Bright daylight from the right.",
+   "windows": "No window clearly visible.",
+   "finishes": "Light wood floor, white closets, steel fridge.",
+   "condition": "Clean and lived in, wall AC unit at right.",
+   "space": "Small dining nook with a daybed."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.7,
+   "windows": 0.1,
+   "renovation": 0.55,
+   "space": 0.2
+  }
+ },
+ {
+  "file": "p062.webp",
+  "set": null,
+  "order": 0,
+  "room": "bedroom",
+  "credit": "Mathias Reding",
+  "credit_url": "https://unsplash.com/@matreding",
+  "source_url": "https://unsplash.com/photos/window-view-of-montreal-brick-buildings-H4sZFCz-FAk",
+  "observed": {
+   "view": "Brick buildings across the street.",
+   "light": "Very dark apart from the window.",
+   "windows": "One small-paned sash window.",
+   "finishes": "Exposed brick, long curtain, dark frame.",
+   "condition": "Old building fabric.",
+   "space": "Tight corner beside the bed."
+  },
+  "scores": {
+   "views": 0.3,
+   "light": 0.15,
+   "windows": 0.25,
+   "renovation": 0.35,
+   "space": 0.15
+  }
+ },
+ {
+  "file": "p063.webp",
+  "set": null,
+  "order": 0,
+  "room": "kitchen",
+  "credit": "Franco Debartolo",
+  "credit_url": "https://unsplash.com/@francotheshooter",
+  "source_url": "https://unsplash.com/photos/a-modern-kitchen-with-stainless-steel-appliances-and-wooden-floors-6nyTL54GO8w",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Low warm sun; deep shadows.",
+   "windows": "Window light enters, window mostly hidden.",
+   "finishes": "White cabinets, steel range, wood floor.",
+   "condition": "Kept up, mixed older and newer fittings.",
+   "space": "Small narrow kitchen."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.35,
+   "windows": 0.1,
+   "renovation": 0.5,
+   "space": 0.12
+  }
+ },
+ {
+  "file": "p064.webp",
+  "set": null,
+  "order": 0,
+  "room": "empty room",
+  "credit": "Alex Tyson",
+  "credit_url": "https://unsplash.com/@alextyson195",
+  "source_url": "https://unsplash.com/photos/an-empty-room-with-hard-wood-floors-and-white-walls-HckpKWZTFLw",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Bright, soft light with a sun patch.",
+   "windows": "Only a tiny window in the far room.",
+   "finishes": "Wood floor, white walls, panelled side wall.",
+   "condition": "Empty, clean, older fittings.",
+   "space": "Long empty room."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.55,
+   "windows": 0.05,
+   "renovation": 0.4,
+   "space": 0.6
+  }
+ },
+ {
+  "file": "p065.webp",
+  "set": null,
+  "order": 0,
+  "room": "bedroom",
+  "credit": "Benjamin Ashton",
+  "credit_url": "https://unsplash.com/@bashton",
+  "source_url": "https://unsplash.com/photos/a-view-of-a-city-from-a-window-vo2-OFgDlIw",
+  "observed": {
+   "view": "Wide city skyline with river and sky.",
+   "light": "Dark room; bright view in the window.",
+   "windows": "One large two-pane window.",
+   "finishes": "Dark painted walls and a wall lamp.",
+   "condition": "Clean and simple.",
+   "space": "Small dark corner beside the bed."
+  },
+  "scores": {
+   "views": 1.0,
+   "light": 0.3,
+   "windows": 0.55,
+   "renovation": 0.65,
+   "space": 0.2
+  }
+ },
+ {
+  "file": "p066.webp",
+  "set": null,
+  "order": 0,
+  "room": "kitchen",
+  "credit": "Fred Kleber",
+  "credit_url": "https://unsplash.com/@flaken",
+  "source_url": "https://unsplash.com/photos/white-top-mount-refrigerator-beside-white-microwave-oven-zLSOhQZ4oi8",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Bright from a round ceiling lamp.",
+   "windows": "No window visible.",
+   "finishes": "Grey walls, white cabinets, steel fridge and dishwasher.",
+   "condition": "Clean, simple and fairly recent.",
+   "space": "Small L-shaped kitchen."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.45,
+   "windows": 0.0,
+   "renovation": 0.6,
+   "space": 0.2
+  }
+ },
+ {
+  "file": "p067.webp",
+  "set": null,
+  "order": 0,
+  "room": "living room",
+  "credit": "Clay Banks",
+  "credit_url": "https://unsplash.com/@claybanks",
+  "source_url": "https://unsplash.com/photos/elegant-living-room-with-fireplace-wooden-dresser-and-bay-window-DpSTeVlaJw4",
+  "observed": {
+   "view": "Green trees through bay windows.",
+   "light": "Soft daylight from several windows.",
+   "windows": "A three-window bay and two side windows.",
+   "finishes": "Brick fireplace, wood floor, arched opening.",
+   "condition": "Older house, well kept.",
+   "space": "Roomy living room."
+  },
+  "scores": {
+   "views": 0.33,
+   "light": 0.65,
+   "windows": 0.5,
+   "renovation": 0.45,
+   "space": 0.7
+  }
+ },
+ {
+  "file": "p068.webp",
+  "set": null,
+  "order": 0,
+  "room": "living room",
+  "credit": "ubeyonroad",
+  "credit_url": "https://unsplash.com/@ubeyonroad",
+  "source_url": "https://unsplash.com/photos/modern-living-room-with-green-sofa-and-brick-wall-ojLOdyLG_as",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Low light from two windows; shaded corners.",
+   "windows": "Two dark-framed windows with shades.",
+   "finishes": "Exposed brick, concrete floor, rug.",
+   "condition": "Older brick shell, updated furnishings.",
+   "space": "Medium room, closely furnished."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.3,
+   "windows": 0.35,
+   "renovation": 0.55,
+   "space": 0.4
+  }
+ },
+ {
+  "file": "p069.webp",
+  "set": null,
+  "order": 0,
+  "room": "kitchen",
+  "credit": "Andrew Kayani",
+  "credit_url": "https://unsplash.com/@the_gallery",
+  "source_url": "https://unsplash.com/photos/a-kitchen-with-wooden-cabinets-and-a-stainless-steel-refrigerator-HiQxzJy1e8w",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Bright, warm, even light.",
+   "windows": "No window visible.",
+   "finishes": "Glossy red-brown wood cabinets, diamond tile.",
+   "condition": "Dated style, kept in good order.",
+   "space": "Compact L-shaped kitchen."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.5,
+   "windows": 0.0,
+   "renovation": 0.25,
+   "space": 0.25
+  }
+ },
+ {
+  "file": "p070.webp",
+  "set": null,
+  "order": 0,
+  "room": "studio",
+  "credit": "Andrea Davis",
+  "credit_url": "https://unsplash.com/@andreaedavis",
+  "source_url": "https://unsplash.com/photos/a-brown-leather-couch-sitting-in-a-living-room-next-to-a-window-zGP_2B5G5Ok",
+  "observed": {
+   "view": "Little visible through the side window.",
+   "light": "Bright daylight from a tall window at right.",
+   "windows": "One tall window at the right.",
+   "finishes": "Wood kitchen, black backsplash, leather sofa.",
+   "condition": "Recently renovated.",
+   "space": "Open room with kitchen behind the sofa."
+  },
+  "scores": {
+   "views": 0.2,
+   "light": 0.8,
+   "windows": 0.55,
+   "renovation": 0.75,
+   "space": 0.45
+  }
+ },
+ {
+  "file": "p071.webp",
+  "set": null,
+  "order": 0,
+  "room": "bedroom",
+  "credit": "Chloë Forbes-Kindlen",
+  "credit_url": "https://unsplash.com/@chloeforbesk",
+  "source_url": "https://unsplash.com/photos/view-of-city-rooftops-through-a-window-nnX9X0CqEdE",
+  "observed": {
+   "view": "Brick rooftops and open sky.",
+   "light": "Dim room with a bright window.",
+   "windows": "One very wide window.",
+   "finishes": "Dark window frame and dim walls.",
+   "condition": "Little of the finishes can be seen.",
+   "space": "Bed sits right against the window."
+  },
+  "scores": {
+   "views": 0.66,
+   "light": 0.3,
+   "windows": 0.7,
+   "renovation": 0.45,
+   "space": 0.15
+  }
+ },
+ {
+  "file": "p072.webp",
+  "set": null,
+  "order": 0,
+  "room": "empty room",
+  "credit": "Josef Maxson",
+  "credit_url": "https://unsplash.com/@josefmaxson",
+  "source_url": "https://unsplash.com/photos/brown-wooden-framed-glass-window-5kBRWVp0E9o",
+  "observed": {
+   "view": "Facade of the building across the way.",
+   "light": "Soft light from the end window.",
+   "windows": "One tall wood-framed window.",
+   "finishes": "Old radiator, red-brown trim, plain floor.",
+   "condition": "Old fittings, plain walls.",
+   "space": "Very narrow room with a single chair."
+  },
+  "scores": {
+   "views": 0.3,
+   "light": 0.4,
+   "windows": 0.35,
+   "renovation": 0.2,
+   "space": 0.05
+  }
+ },
+ {
+  "file": "p073.webp",
+  "set": null,
+  "order": 0,
+  "room": "kitchen",
+  "credit": "Andrea Davis",
+  "credit_url": "https://unsplash.com/@andreaedavis",
+  "source_url": "https://unsplash.com/photos/white-wooden-kitchen-cabinet-and-white-microwave-oven-Wj6oZNCAzs4",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Bright, flat light.",
+   "windows": "No window visible.",
+   "finishes": "White cabinets, steel range, dark wood floor.",
+   "condition": "Recently renovated.",
+   "space": "Small one-corner kitchen."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.5,
+   "windows": 0.0,
+   "renovation": 0.75,
+   "space": 0.2
+  }
+ },
+ {
+  "file": "p074.webp",
+  "set": null,
+  "order": 0,
+  "room": "bedroom",
+  "credit": "Olexandr Ignatov",
+  "credit_url": "https://unsplash.com/@olexandrignatov",
+  "source_url": "https://unsplash.com/photos/gray-bedsprea-w72a24brINI",
+  "observed": {
+   "view": "Wide view of towers, trees and sky.",
+   "light": "Low golden sun across the white brick wall.",
+   "windows": "A wall of tall black-framed windows.",
+   "finishes": "White painted brick, carpet, built-in sill units.",
+   "condition": "Kept up, loft-style.",
+   "space": "Medium room with a large bed."
+  },
+  "scores": {
+   "views": 0.95,
+   "light": 0.75,
+   "windows": 0.95,
+   "renovation": 0.55,
+   "space": 0.5
+  }
+ },
+ {
+  "file": "p075.webp",
+  "set": null,
+  "order": 0,
+  "room": "bedroom",
+  "credit": "SR LEE",
+  "credit_url": "https://unsplash.com/@ra_993388",
+  "source_url": "https://unsplash.com/photos/cozy-bedroom-with-a-single-bed-and-window-view-5UuMPgXHekA",
+  "observed": {
+   "view": "Autumn trees through the window.",
+   "light": "Soft daylight from one window.",
+   "windows": "One dark-framed window.",
+   "finishes": "Beige walls, sloped white beamed ceiling.",
+   "condition": "Clean, older attic room.",
+   "space": "Small attic room under the slope."
+  },
+  "scores": {
+   "views": 0.3,
+   "light": 0.5,
+   "windows": 0.3,
+   "renovation": 0.4,
+   "space": 0.2
+  }
+ },
+ {
+  "file": "p076.webp",
+  "set": null,
+  "order": 0,
+  "room": "living room",
+  "credit": "Croissant",
+  "credit_url": "https://unsplash.com/@getcroissant",
+  "source_url": "https://unsplash.com/photos/two-vacant-orange-chairs-in-room--BiyRLfotEQ",
+  "observed": {
+   "view": "Trees through tall windows.",
+   "light": "Patchy sun; dark areas near the door.",
+   "windows": "Tall black-framed sash windows.",
+   "finishes": "Exposed brick, black door, mantel, grey floor.",
+   "condition": "Older building with updates.",
+   "space": "Compact sitting area."
+  },
+  "scores": {
+   "views": 0.25,
+   "light": 0.45,
+   "windows": 0.5,
+   "renovation": 0.5,
+   "space": 0.3
+  }
+ },
+ {
+  "file": "p077.webp",
+  "set": null,
+  "order": 0,
+  "room": "bedroom",
+  "credit": "Nguyen Dang Hoang Nhu",
+  "credit_url": "https://unsplash.com/@nguyendhn",
+  "source_url": "https://unsplash.com/photos/black-laptop-computer-HHs_PrvxSQk",
+  "observed": {
+   "view": "A large tree behind a hazy window.",
+   "light": "Dull grey daylight.",
+   "windows": "One two-pane window.",
+   "finishes": "Grey walls, wall shelf, small fridge, desk.",
+   "condition": "Basic and worn.",
+   "space": "Cramped room with desk, fridge and bed."
+  },
+  "scores": {
+   "views": 0.25,
+   "light": 0.3,
+   "windows": 0.3,
+   "renovation": 0.2,
+   "space": 0.03
+  }
+ },
+ {
+  "file": "p078.webp",
+  "set": null,
+  "order": 0,
+  "room": "kitchen",
+  "credit": "Bruno Vega",
+  "credit_url": "https://unsplash.com/@brucevega",
+  "source_url": "https://unsplash.com/photos/a-kitchen-with-a-checkered-floor-and-a-stove-top-oven-qvfxNLa5EE0",
+  "observed": {
+   "view": "No view; a curtain covers the window.",
+   "light": "Yellowish daylight through the curtain.",
+   "windows": "One curtained window.",
+   "finishes": "Checkered floor, cream cabinets, old range, tile.",
+   "condition": "Dated throughout.",
+   "space": "Roomy eat-in kitchen."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.4,
+   "windows": 0.3,
+   "renovation": 0.1,
+   "space": 0.6
+  }
+ },
+ {
+  "file": "p079.webp",
+  "set": null,
+  "order": 0,
+  "room": "living room",
+  "credit": "Med Badr  Chemmaoui",
+  "credit_url": "https://unsplash.com/@medbadrc",
+  "source_url": "https://unsplash.com/photos/home-office-living-room-workspace-xtDpXi_a-YQ",
+  "observed": {
+   "view": "Apartment blocks beyond sliding doors.",
+   "light": "Dim foreground; light from the far glass.",
+   "windows": "A wide floor-to-ceiling sliding door.",
+   "finishes": "White walls, wood floor, baseboard heater.",
+   "condition": "Plain, lived in.",
+   "space": "Long narrow room with desk and sofa."
+  },
+  "scores": {
+   "views": 0.4,
+   "light": 0.4,
+   "windows": 0.75,
+   "renovation": 0.45,
+   "space": 0.4
+  }
+ },
+ {
+  "file": "p080.webp",
+  "set": null,
+  "order": 0,
+  "room": "bedroom",
+  "credit": "JEJOONG LEE",
+  "credit_url": "https://unsplash.com/@rfcking",
+  "source_url": "https://unsplash.com/photos/bright-room-with-a-desk-pink-chair-and-window-blinds-KGo29e3zjI0",
+  "observed": {
+   "view": "A neighboring building past the blinds.",
+   "light": "Muted light through slatted blinds.",
+   "windows": "Windows with wooden blinds.",
+   "finishes": "White walls, desk, shelves, tall mirror.",
+   "condition": "Plain and lived in.",
+   "space": "Small, crowded room."
+  },
+  "scores": {
+   "views": 0.2,
+   "light": 0.3,
+   "windows": 0.3,
+   "renovation": 0.35,
+   "space": 0.1
+  }
+ },
+ {
+  "file": "p081.webp",
+  "set": null,
+  "order": 0,
+  "room": "empty room",
+  "credit": "Brian Wangenheim",
+  "credit_url": "https://unsplash.com/@brianwangenheim",
+  "source_url": "https://unsplash.com/photos/an-empty-room-with-white-walls-and-wood-floors-SCbkyJR3QSM",
+  "observed": {
+   "view": "No view; the window glass is washed out.",
+   "light": "Bright ceiling spots and one small window.",
+   "windows": "One small window.",
+   "finishes": "Grey wood-look floor, white walls.",
+   "condition": "Empty, freshly painted.",
+   "space": "Small to medium empty room."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.5,
+   "windows": 0.05,
+   "renovation": 0.65,
+   "space": 0.35
+  }
+ },
+ {
+  "file": "p082.webp",
+  "set": null,
+  "order": 0,
+  "room": "living room",
+  "credit": "Patrick Perkins",
+  "credit_url": "https://unsplash.com/@patrickperkins",
+  "source_url": "https://unsplash.com/photos/gray-fabric-loveseat-near-brown-wooden-table-3wylDrjxH-E",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Good daylight from a tall window.",
+   "windows": "One tall window with a blind.",
+   "finishes": "White built-in shelves, wood floor, many plants.",
+   "condition": "Older, lived in.",
+   "space": "Small, full room with sofa, table and desk."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.65,
+   "windows": 0.35,
+   "renovation": 0.35,
+   "space": 0.2
+  }
+ },
+ {
+  "file": "p083.webp",
+  "set": null,
+  "order": 0,
+  "room": "living room",
+  "credit": "Kate Darmody",
+  "credit_url": "https://unsplash.com/@kdarmody",
+  "source_url": "https://unsplash.com/photos/white-and-brown-table-lamp-on-brown-wooden-table-TDIdPmW2P9k",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Warm light; no window in frame.",
+   "windows": "No window visible.",
+   "finishes": "Pink-white wall, wood shelves, wood floor.",
+   "condition": "Lived in, older building.",
+   "space": "Small wall corner with sideboard and armchair."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.45,
+   "windows": 0.0,
+   "renovation": 0.35,
+   "space": 0.25
+  }
+ },
+ {
+  "file": "p084.webp",
+  "set": null,
+  "order": 0,
+  "room": "kitchen",
+  "credit": "Viktor Forgacs",
+  "credit_url": "https://unsplash.com/@sonance",
+  "source_url": "https://unsplash.com/photos/white-wooden-kitchen-cabinet-with-blue-and-white-electric-kettle-mu9SXNL9n-E",
+  "observed": {
+   "view": "No view visible.",
+   "light": "Flat indoor light.",
+   "windows": "No window visible.",
+   "finishes": "White gloss cabinets, green marbled backsplash, steel hood.",
+   "condition": "In use and fairly recent, counters crowded.",
+   "space": "Small corner kitchen."
+  },
+  "scores": {
+   "views": 0.0,
+   "light": 0.4,
+   "windows": 0.0,
+   "renovation": 0.55,
+   "space": 0.15
+  }
+ }
+]
