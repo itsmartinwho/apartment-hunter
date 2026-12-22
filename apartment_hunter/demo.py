@@ -2,6 +2,7 @@
 
 import json
 import shutil
+import sys
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -146,3 +147,8 @@ def export(folder):
             shutil.copyfile(sources[name], target)
         size += target.stat().st_size
     return folder, len(names), size
+
+
+if __name__ == "__main__":  # Standard library only, so a web host can build the site without installing anything.
+    folder, count, size = export(sys.argv[1])
+    print(f"{count} files, {size / 1e6:.1f} MB, in {folder}")
