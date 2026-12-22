@@ -1,11 +1,13 @@
 // The very first start, with nothing found yet: the few things a search needs, or a look around.
 
 import { SITE, h, icon, money } from './dom.js';
+import { REPO, homeForm } from './add.js';
 import { choices, field } from './layers.js';
 
 export function mountFirst(page, root) {
   const { model } = page;
   if (page.demo) return;
+  if (page.own) return mountFirstOwn(page, root);
   const card = h('section', { class: 'first panel', 'aria-label': 'Your first search' });
   root.append(card);
   function paint() {
@@ -53,4 +55,23 @@ export function mountFirst(page, root) {
   model.on('places', () => !model.homes.length && paint());
   model.on('change', (patch) => patch.limits && !model.homes.length && !card.contains(document.activeElement) && paint());
   paint();
+  return undefined;
+}
+
+// On the website, with no home added yet: the form itself.
+function mountFirstOwn(page, root) {
+  const { model } = page;
+  const card = h('section', { class: 'first panel is-adding', 'aria-label': 'Add your first home' });
+  root.append(card);
+  const fresh = () => {
+    const empty = !model.homes.length;
+    document.body.classList.toggle('is-first', empty);
+    card.hidden = !empty;
+    if (!empty) return card.replaceChildren();
+    return card.replaceChildren(h('h2', null, 'Add a home you are looking at'),
+      homeForm(page, { done: page.added }),
+      h('p', { class: 'first-else' }, h('a', { href: './?demo' }, 'See it with invented homes'), h('a', { href: REPO }, 'Search hundreds with the free tool')));
+  };
+  model.on('homes', fresh);
+  fresh();
 }

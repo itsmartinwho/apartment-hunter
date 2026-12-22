@@ -1,9 +1,16 @@
 // The answer: five homes to go and see, each with why it is here and what it gives up.
 
-import { hasPoint } from '../geo.js';
-import { bedsWord, count, floorWord, glide, h, icon, isText, money, placeName, plural, sizeWord } from './dom.js';
+import { bedsWord, count, floorWord, glide, h, icon, isText, money, placeName, plural, short, sizeWord } from './dom.js';
+import { hasPoint, isNum } from '../geo.js';
 
 export const photoOf = (home) => (home.photos || []).find(isText) || null;
+
+// In the place of a photo that does not exist: the home's own sun: blue for mostly shade, gold for more light.
+export function sunTile(model, home) {
+  const hours = model.light.get(home.id)?.expected;
+  if (!isNum(hours)) return h('span', { class: 'no-photo' }, 'No photo');
+  return h('span', { class: `no-photo is-sun${hours < 2 ? ' is-shady' : ''}`, style: { '--sunny': `${Math.round(Math.min(1, hours / 6) * 100)}%` } }, icon('light', 34), h('b', null, `${short(hours)} h`));
+}
 
 export function reasonsList(model, home, most = { why: 3, cost: 2 }) {
   const { why, cost } = model.explain(home);
@@ -53,7 +60,7 @@ export function mountFive(page, root) {
   const { model } = page;
   const title = h('h2', null, 'Five to see');
   const sub = h('p', { class: 'side-sub' });
-  const cards = h('div', { class: 'cards' });
+  const cards = h('div', { class: `cards${page.own ? ' is-own' : ''}` });
   const stretch = h('div', { class: 'side-foot stretch', hidden: true });
   const panel = h('section', { class: 'side five-side panel', 'aria-label': 'Five to see' }, h('div', { class: 'side-head' }, title, sub), cards, stretch);
   root.append(panel);
@@ -67,7 +74,7 @@ export function mountFive(page, root) {
     },
     h('button', { type: 'button', class: 'card-open', 'aria-label': `Open ${placeName(home)}, ${money(home.price)}`, onclick: () => page.openHome(home.id) }),
     h('div', { class: 'card-photo' },
-      photo ? h('img', { src: photo, alt: '', decoding: 'async' }) : h('span', { class: 'no-photo' }, 'No photo'),
+      photo ? h('img', { src: photo, alt: '', decoding: 'async' }) : sunTile(model, home),
       h('span', { class: 'num' }, String(i + 1)), h('div', { class: 'badges' }, badges(model, home))),
     h('div', { class: 'card-body' },
       h('div', { class: 'card-line' }, h('b', { class: 'rent' }, `${money(home.price)}${home.price_is_from ? '+' : ''}`), h('span', { class: 'place' }, placeName(home)),
@@ -75,12 +82,20 @@ export function mountFive(page, root) {
       h('div', { class: 'facts' }, facts.join('  ·  ')), h('div', { class: 'why-lists' }, reasonsList(model, home))));
   }
 
+  const another = () => h('button', { type: 'button', class: 'card-another', 'data-key': 'another', onclick: () => page.openAdd() }, icon('plus', 26), 'Add a home');
+
   function paint() {
     panel.hidden = model.view !== 'five' || Boolean(model.open);
     const { ranked, five, homes } = model;
     title.textContent = five.length === 5 ? 'Five to see' : five.length ? `${plural(five.length, 'home')} to see` : 'Nothing fits yet';
-    sub.textContent = five.length ? `best of ${count(ranked.length)} that fit, ${count(homes.length)} found` : `${count(homes.length)} homes found, none inside your limits`;
-    glide(cards, () => cards.replaceChildren(...five.map(card)));
+    if (page.own) sub.textContent = five.length < homes.length ? `best of your ${plural(homes.length, 'home')}` : 'best first';
+    else sub.textContent = five.length ? `best of ${count(ranked.length)} that fit, ${count(homes.length)} found` : `${count(homes.length)} homes found, none inside your limits`;
+    glide(cards, () => cards.replaceChildren(...five.map(card), ...(page.own && five.length < 5 ? [another()] : [])));
+    const fresh = page.fresh && [...cards.children].find((el) => el.dataset.home === page.fresh);
+    if (!fresh) return;
+    page.fresh = null;
+    fresh.scrollIntoView({ block: 'nearest', inline: 'center' });
+    fresh.querySelector('.card-body').animate([{ backgroundColor: '#ffd766' }, { backgroundColor: 'transparent' }], { duration: 1800, easing: 'ease-out' });
   }
 
   function paintStretch() {
@@ -104,7 +119,7 @@ export function mountFive(page, root) {
       if (cards.scrollWidth <= cards.clientWidth + 4) return;
       const middle = cards.getBoundingClientRect().left + cards.clientWidth / 2;
       const near = [...cards.children].sort((a, b) => Math.abs(a.getBoundingClientRect().left + a.offsetWidth / 2 - middle) - Math.abs(b.getBoundingClientRect().left + b.offsetWidth / 2 - middle))[0];
-      if (near) page.setHover(near.dataset.home);
+      if (near) page.setHover(near.dataset.home || null);
     }, 90);
   }, { passive: true });
 

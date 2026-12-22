@@ -1,8 +1,11 @@
 """The page's files, its settings lists, and the demo: invented homes, no server work, hostable as it is."""
 
 import json
+import os
+import re
 import shutil
 import sys
+from html import escape
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -22,10 +25,13 @@ from .criteria import (
 
 UI_BOROUGHS = ("Manhattan", "Brooklyn")
 TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
-         ".gz": "application/gzip", ".webp": "image/webp", ".woff2": "font/woff2", ".svg": "image/svg+xml",
-         ".txt": "text/plain"}
+         ".gz": "application/gzip", ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2",
+         ".svg": "image/svg+xml", ".txt": "text/plain"}
 TOP_FILES = ("index.html", "app.js", "style.css", "icon.svg")
-FOLDERS = {"js": (".js",), "data": (".json", ".gz"), "demo": (".json", ".webp"), "fonts": (".woff2", ".txt")}
+FOLDERS = {"js": (".js",), "data": (".json", ".gz"), "demo": (".json", ".webp", ".jpg"), "fonts": (".woff2", ".txt")}
+TITLE = "Apartment Hunter: the five homes to see"
+ABOUT = "Add the New York rentals you are looking at and see which to visit first, by sun, trips and rent."
+PICTURE = "demo/share.jpg"  # 1200 by 630, invented homes.
 CONFIG = "demo/config.json"  # Generated, never read from disk.
 MARKER = ".apartment-hunter-demo"  # Marks a folder as an export and lists the files the export wrote there.
 # Fixed, not from the environment: the demo must say nothing about this computer. A test keeps the model names
@@ -102,6 +108,18 @@ def fill(html, token, mode):
     return html.replace("__TOKEN__", token).replace("__MODE__", mode)
 
 
+def share_tags(site=None):
+    """What a link to the hosted page shows in a chat or a post. The picture needs the site's own host name."""
+    tags = [("name", "description", ABOUT), ("property", "og:type", "website"), ("property", "og:title", TITLE),
+            ("property", "og:description", ABOUT)]
+    if site and re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", site):
+        tags += [("property", "og:url", f"https://{site}/"), ("property", "og:image", f"https://{site}/{PICTURE}"),
+                 ("property", "og:image:width", "1200"), ("property", "og:image:height", "630"),
+                 ("property", "og:image:alt", "Five numbered homes on a sunlit model of New York, beside their rents"),
+                 ("name", "twitter:card", "summary_large_image")]
+    return "".join(f'  <meta {kind}="{name}" content="{escape(text)}">\n' for kind, name, text in tags)
+
+
 def page_files():
     """[(relative name, file)] of everything the page may load from disk."""
     names = sorted(p.relative_to(STATIC).as_posix() for p in STATIC.rglob("*") if p.is_file())
@@ -117,8 +135,8 @@ def _inside(folder, name):
     return target
 
 
-def export(folder):
-    """Write the demo as static files. Returns (folder, file count, bytes).
+def export(folder, site=None):
+    """Write the demo as static files. Returns (folder, file count, bytes). `site`: the host name it will have.
 
     Only an empty folder or an earlier export is accepted, and only files an earlier export wrote are removed.
     """
@@ -142,7 +160,8 @@ def export(folder):
         if name == CONFIG:
             target.write_text(json.dumps(demo_config()), encoding="utf-8")
         elif name == "index.html":
-            target.write_text(fill(sources[name].read_text(encoding="utf-8"), "", "demo"), encoding="utf-8")
+            html = fill(sources[name].read_text(encoding="utf-8"), "", "demo")
+            target.write_text(html.replace("</head>", share_tags(site) + "</head>", 1), encoding="utf-8")
         else:
             shutil.copyfile(sources[name], target)
         size += target.stat().st_size
@@ -150,5 +169,5 @@ def export(folder):
 
 
 if __name__ == "__main__":  # Standard library only, so a web host can build the site without installing anything.
-    folder, count, size = export(sys.argv[1])
+    folder, count, size = export(sys.argv[1], os.environ.get("VERCEL_PROJECT_PRODUCTION_URL"))
     print(f"{count} files, {size / 1e6:.1f} MB, in {folder}")

@@ -5,6 +5,7 @@ import { CityView } from './js/city-view.js';
 import { loadCity } from './js/city-data.js';
 import { toXY } from './js/geo.js';
 import { Model } from './js/model.js';
+import { mountAdd } from './js/ui/add.js';
 import { mountAll } from './js/ui/all.js';
 import { mountDial } from './js/ui/dial.js';
 import { $, h, startTips } from './js/ui/dom.js';
@@ -23,11 +24,15 @@ import { mountStage } from './js/ui/stage.js';
 import { mountWords } from './js/ui/words.js';
 
 const mode = $('meta[name="hunter-mode"]').content;
-const demo = mode === 'demo' || new URLSearchParams(window.location.search).has('demo');
+const asked = new URLSearchParams(window.location.search);
+const only = mode === 'demo'; // The page on its own, without the tool behind it: invented homes, or the visitor's.
 
 async function start() {
   startTips();
-  const backend = demo ? (await import('./js/backend-demo.js')).demoBackend(mode === 'demo') : liveBackend;
+  const { hasOwnHomes, ownBackend } = only ? await import('./js/backend-own.js') : {};
+  const own = only && (asked.has('mine') || (!asked.has('demo') && hasOwnHomes()));
+  const demo = !own && (only || asked.has('demo'));
+  const backend = own ? ownBackend() : demo ? (await import('./js/backend-demo.js')).demoBackend() : liveBackend;
   const model = new Model(backend);
   const city = new CityView($('#stage'));
   const worker = new Worker(new URL('./js/city-worker.js', import.meta.url), { type: 'module' });
@@ -49,7 +54,7 @@ async function start() {
     model.city = loaded;
     city.setCity(loaded);
   });
-  fetch('data/neighborhoods.json').then((r) => r.json()).then((areas) => {
+  const outlines = fetch('data/neighborhoods.json').then((r) => r.json()).then((areas) => {
     model.outlines = areas;
     city.areas = areas.map((area) => ({ ...area, x: toXY(area.lat, area.lon)[0], y: toXY(area.lat, area.lon)[1] }));
     city.draw();
@@ -61,7 +66,7 @@ async function start() {
     $('#page').append(h('p', { class: 'fatal' }, `The tool does not answer (${error.message}). Is it still running?`));
     return;
   }
-  const page = { model, city, demo, only: mode === 'demo', toast };
+  const page = { model, city, demo, own, only, toast, outlines };
   page.show = (view) => {
     page.closeHome({ stay: true });
     page.route = null;
@@ -87,13 +92,15 @@ async function start() {
   mountWords(page);
   mountPlaces(page);
   mountSettings(page);
+  if (own) mountAdd(page);
   mountFirst(page, main);
-  mountJobs(page, main);
+  if (!own) mountJobs(page, main);
   window.addEventListener('pagehide', () => model.flush(true));
-  await Promise.all([mesh, data]);
+  await Promise.all([mesh, data, outlines]);
   model.connectWorker(worker);
   document.body.classList.add('is-ready');
-  if (demo) window.hunter = page;
+  if (only) window.hunter = page;
+  if (own) backend.tidy();
 }
 
 start();

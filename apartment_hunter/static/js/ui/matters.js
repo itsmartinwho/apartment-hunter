@@ -60,7 +60,7 @@ export function mountMatters(page, root) {
     h('div', { class: 'panel-head' }, h('h2', null, 'What matters'), presets,
       h('button', { type: 'button', class: 'icon-button only-narrow', 'aria-label': 'Close', onclick: () => document.body.classList.remove('show-matters') }, icon('close'))),
     rows.map((r) => r.row), places,
-    h('button', { type: 'button', class: 'quiet-button say', onclick: () => page.openWords?.() }, icon('words'), 'Say it in your own words'));
+    page.own ? null : h('button', { type: 'button', class: 'quiet-button say', onclick: () => page.openWords?.() }, icon('words'), 'Say it in your own words'));
   root.append(panel, h('button', { type: 'button', class: 'button only-narrow open-matters', onclick: () => document.body.classList.add('show-matters') }, icon('settings'), 'What matters'));
 
   function paint() {

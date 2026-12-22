@@ -2,7 +2,7 @@
 
 import { isNum } from '../geo.js';
 import { GROUPS, groupWeight } from '../rank.js';
-import { badges, keepButton, photoOf, reasonsList } from './five.js';
+import { badges, keepButton, photoOf, reasonsList, sunTile } from './five.js';
 import { SITE, bedsWord, count, floorWord, h, icon, info, money, placeName, plural, short, sizeWord } from './dom.js';
 import { layer, toast } from './layers.js';
 
@@ -51,7 +51,7 @@ export function mountAll(page, root) {
   const checking = h('button', { type: 'button', class: 'button check-many', onclick: () => page.inspect(unchecked().slice(0, model.safety.inspect_top_n).map((home) => home.id)) });
   const panel = h('section', { class: 'side all-side panel', 'aria-label': 'All homes' }, h('div', { class: 'side-head' }, h('h2'), select, checking), list);
   root.append(panel);
-  const unchecked = () => model.ranked.slice(0, model.safety.inspect_top_n).filter((home) => !home.inspection && home.photos?.length);
+  const unchecked = () => (page.own ? [] : model.ranked).slice(0, model.safety.inspect_top_n).filter((home) => !home.inspection && home.photos?.length);
 
   const sorters = {
     sun: (a, b) => (model.light.get(b.id)?.expected ?? -1) - (model.light.get(a.id)?.expected ?? -1),
@@ -69,12 +69,12 @@ export function mountAll(page, root) {
     const sun = model.light.get(home.id)?.expected;
     return h('article', { class: `row${model.marks[home.id]?.state === 'pass' ? ' is-passed' : ''}`, 'data-home': home.id, onpointerenter: () => page.setHover(home.id), onpointerleave: () => page.setHover(null) },
       h('button', { type: 'button', class: 'card-open', 'aria-label': `Open ${placeName(home)}, ${money(home.price)}`, onclick: () => page.openHome(home.id) }),
-      h('div', { class: 'row-photo' }, photo ? h('img', { src: photo, alt: '', loading: 'lazy', decoding: 'async' }) : null, h('span', { class: 'row-rank' }, String(home.rank))),
+      h('div', { class: 'row-photo' }, photo ? h('img', { src: photo, alt: '', loading: 'lazy', decoding: 'async' }) : sunTile(model, home), h('span', { class: 'row-rank' }, String(home.rank))),
       h('div', { class: 'row-body' },
         h('div', { class: 'card-line' }, h('b', { class: 'rent' }, `${money(home.price)}${home.price_is_from ? '+' : ''}`), h('span', { class: 'place' }, placeName(home)), badges(model, home)),
         h('div', { class: 'facts' }, [home.area_name, bedsWord(home), sizeWord(home), floorWord(home)].filter(Boolean).join('  ·  ')),
         h('div', { class: 'row-notes' }, isNum(sun) ? h('span', null, icon('light', 16), `${short(sun)} h`) : null, trip !== null && trip !== undefined ? h('span', null, icon('train', 16), `${Math.round(trip)} min`) : null,
-          home.inspection ? null : h('span', { class: 'is-quiet', 'data-tip': 'Its photos have not been checked yet' }, icon('eye', 16), 'Not checked'))),
+          home.inspection || page.own ? null : h('span', { class: 'is-quiet', 'data-tip': 'Its photos have not been checked yet' }, icon('eye', 16), 'Not checked'))),
       groupBars(model, home),
       h('div', { class: 'row-do' }, keepButton(page, home.id), h('button', {
         type: 'button', class: 'icon-button', 'aria-pressed': String(model.compare.includes(home.id)), 'aria-label': 'Compare', 'data-tip': 'Compare side by side', onclick: () => page.toggleCompare(home.id),

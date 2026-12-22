@@ -3,8 +3,11 @@
 import contextlib
 import http.client
 import json
+import subprocess
+import sys
 import threading
 from http.server import ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 
@@ -12,6 +15,7 @@ from apartment_hunter import config, demo, server
 from apartment_hunter.pipeline import Hunter
 from apartment_hunter.store import Store
 
+ROOT = Path(__file__).resolve().parents[1]
 KEYS = ("TYPESAFE_API_KEY", "TEXT_MODEL_API_KEY", "VISION_API_KEY", "TYPESAFE_IMAGES")
 FILES = {
     "index.html": '<meta name="hunter-token" content="__TOKEN__"><meta name="hunter-mode" content="__MODE__">',
@@ -176,6 +180,31 @@ def test_export_writes_a_folder_a_plain_host_can_serve(static, tmp_path):
                                                 '<meta name="hunter-mode" content="demo">')
     assert (out / "data" / "city.bin.gz").read_bytes() == FILES["data/city.bin.gz"]
     assert json.loads((out / "demo" / "config.json").read_text())["mode"] == "demo"
+
+
+def test_a_link_to_the_hosted_page_has_a_title_and_a_picture(static, tmp_path):
+    (static / "index.html").write_text("<head>\n</head>")
+    demo.export(tmp_path / "a", "homes.example.com")
+    page = (tmp_path / "a" / "index.html").read_text()
+    assert f'<meta property="og:image" content="https://homes.example.com/{demo.PICTURE}">' in page
+    for site in (None, "", 'x"><b>.com', "https://a.com"):  # Without a plain host name: words only.
+        tags = demo.share_tags(site)
+        assert "og:title" in tags and "og:image" not in tags and "<b>" not in tags
+    assert (config.STATIC / demo.PICTURE).stat().st_size < 400_000
+
+
+def test_the_web_host_builds_the_export_with_the_standard_library_only(tmp_path):
+    settings = json.loads((ROOT / "vercel.json").read_text())
+    assert settings["framework"] is None and settings["installCommand"] == ""  # Not a Python web app.
+    command = settings["buildCommand"].split()
+    assert command[command.index("-m"):] == ["-m", "apartment_hunter.demo", settings["outputDirectory"]]
+    out = tmp_path / "site"
+    built = subprocess.run([sys.executable, "-S", "-m", "apartment_hunter.demo", str(out)], cwd=ROOT, text=True,
+                           env={"PATH": "", "VERCEL_PROJECT_PRODUCTION_URL": "homes.example.com"}, capture_output=True)
+    assert built.returncode == 0, built.stderr
+    page = (out / "index.html").read_text()
+    assert 'content="demo"' in page and "https://homes.example.com/demo/share.jpg" in page
+    assert (out / "demo" / "share.jpg").is_file() and (out / "js" / "backend-own.js").is_file()
 
 
 def test_export_refuses_a_folder_it_did_not_write(static, tmp_path):

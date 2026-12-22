@@ -14,7 +14,7 @@ function steps(limits, ctx, near) {
   const out = [];
   const add = (key, label, patch, lifts = [key], rescore = false) => out.push({ key, label, patch, lifts, rescore });
 
-  if (isNum(limits.price_max)) {
+  if (isNum(limits.price_max) && !limits.no_budget) {
     for (const more of [250, 500]) {
       add(`price_max:${more}`, `${money(more)} more`, { price_max: limits.price_max + more }, ['price_max'], true);
     }

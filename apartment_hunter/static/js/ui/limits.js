@@ -19,31 +19,33 @@ export function mountLimits(page) {
     const last = Math.min(TOP, Math.max(8000, Math.ceil(Math.max(0, ...values, model.limits.price_max) / 1000) * 1000 + 1000));
     const bins = Array.from({ length: last / cell }, () => 0);
     for (const v of values) if (v < last) bins[Math.floor(v / cell)] += 1;
-    const most = Math.max(1, ...bins);
-    const bars = bins.map((n) => h('span', { style: { height: `${n ? 4 + (n / most) * 96 : 0}%` } }));
+    const tallest = Math.max(1, ...bins);
+    const bars = bins.map((n) => h('span', { style: { height: `${n ? 4 + (n / tallest) * 96 : 0}%` } }));
     const low = h('input', { type: 'range', min: 0, max: last, step: STEP, value: model.limits.price_min, 'aria-label': 'Lowest rent' });
     const high = h('input', { type: 'range', min: 0, max: last, step: STEP, value: model.limits.price_max, 'aria-label': 'Highest rent' });
     const from = h('input', { type: 'number', min: 0, max: TOP, step: STEP, class: 'number', 'aria-label': 'Lowest rent in dollars' });
-    const to = h('input', { type: 'number', min: 0, max: TOP, step: STEP, class: 'number', 'aria-label': 'Highest rent in dollars' });
+    const to = h('input', { type: 'number', min: 0, max: TOP, step: STEP, class: 'number', placeholder: 'Any', 'aria-label': 'Highest rent in dollars' });
+    const open = () => Boolean(model.limits.no_budget); // Any rent, as a visitor's own homes start.
+    const most = () => (open() ? last : model.limits.price_max);
     const paint = () => {
-      const { price_min: a, price_max: b } = model.limits;
+      const [a, b] = [model.limits.price_min, most()];
       bars.forEach((bar, i) => bar.classList.toggle('is-in', (i + 1) * cell > a && i * cell <= b));
       low.value = a;
       high.value = b;
       if (document.activeElement !== from) from.value = a;
-      if (document.activeElement !== to) to.value = b;
+      if (document.activeElement !== to) to.value = open() ? '' : b;
       track.style.setProperty('--from', `${(a / last) * 100}%`);
       track.style.setProperty('--to', `${(Math.min(b, last) / last) * 100}%`);
     };
-    const change = (a, b) => {
-      set({ price_min: Math.max(0, Math.min(a, b)), price_max: Math.min(TOP, Math.max(a, b)) });
+    const change = (a, b, any = false) => {
+      set({ price_min: Math.max(0, Math.min(a, b)), ...(any ? { no_budget: true } : { price_max: Math.min(TOP, Math.max(a, b)), ...(page.own ? { no_budget: false } : {}) }) });
       paint();
     };
     const track = h('div', { class: 'double' }, low, high);
-    low.addEventListener('input', () => change(Math.min(+low.value, model.limits.price_max), model.limits.price_max));
-    high.addEventListener('input', () => change(model.limits.price_min, Math.max(+high.value, model.limits.price_min)));
-    from.addEventListener('change', () => change(+from.value || 0, model.limits.price_max));
-    to.addEventListener('change', () => change(model.limits.price_min, +to.value || model.limits.price_max));
+    low.addEventListener('input', () => change(Math.min(+low.value, most()), most(), open()));
+    high.addEventListener('input', () => change(model.limits.price_min, Math.max(+high.value, model.limits.price_min), page.own && +high.value >= last));
+    from.addEventListener('change', () => change(+from.value || 0, most(), open()));
+    to.addEventListener('change', () => change(model.limits.price_min, +to.value || most(), page.own && !+to.value));
     paint();
     return h('div', { class: 'rent-field' }, h('div', { class: 'skyline', 'aria-hidden': 'true' }, bars), track,
       h('div', { class: 'range-ends' }, h('label', null, '$', from), h('span', null, 'to'), h('label', null, '$', to)));
@@ -60,13 +62,14 @@ export function mountLimits(page) {
     }, 'Bedrooms');
   }
 
-  function slide(label, key, { min, max, step, words }) {
+  function slide(label, key, { min, max, step, words, any = null }) { // `any`: what the far end stands for.
     const input = h('input', { type: 'range', min, max, step, value: model.limits[key], class: 'dialer', 'aria-label': label });
     const out = h('b', null, words(model.limits[key]));
     const paint = () => input.style.setProperty('--at', `${((input.value - min) / (max - min)) * 100}%`);
     input.addEventListener('input', () => {
-      set({ [key]: +input.value });
-      out.textContent = words(+input.value);
+      const value = any && +input.value >= max ? any : +input.value;
+      set({ [key]: value });
+      out.textContent = words(value);
       paint();
     });
     paint();
@@ -97,7 +100,7 @@ export function mountLimits(page) {
           field('Move in', dates(), toggle('Only homes that state a date', model.limits.strict_move_in, (on) => set({ strict_move_in: on }))),
           field('Size and distance',
             slide('Size', 'sqft_min', { min: 0, max: 1500, step: 50, words: (v) => (v ? `${count(v)} ft² or more` : 'Any') }),
-            slide('Walk to the subway', 'max_walk_min', { min: 1, max: 20, step: 1, words: (v) => `${v} min or less` }),
+            slide('Walk to the subway', 'max_walk_min', { min: 1, max: 20, step: 1, any: page.own ? 99 : null, words: (v) => (v > 20 ? 'Any' : `${v} min or less`) }),
             model.places.length ? slide(model.places.length > 1 ? 'Average trip to your places' : `Trip to ${model.places[0].label}`, 'max_travel_min', { min: 0, max: 90, step: 5, words: (v) => (v ? `${v} min or less` : 'Any') }) : null),
           field('Must have', h('div', { class: 'chips' }, Object.entries(AMENITY_LABELS).map(([id, label]) => {
             const chip = h('button', { type: 'button', class: 'chip', 'aria-pressed': String(has(model.limits.must_have, id)), onclick: () => {
@@ -106,7 +109,7 @@ export function mountLimits(page) {
             } }, label);
             return chip;
           })), toggle('Not on the ground floor', model.limits.no_ground_floor, (on) => set({ no_ground_floor: on }))),
-          field('Look in', h('div', { class: 'toggles' }, Object.entries(SITE).map(([id, name]) => toggle(name, has(model.limits.sources, id), () => flip('sources', id))),
+          page.own ? null : field('Look in', h('div', { class: 'toggles' }, Object.entries(SITE).map(([id, name]) => toggle(name, has(model.limits.sources, id), () => flip('sources', id))),
             toggle('Whole buildings on Zillow', model.limits.include_building_groups, (on) => set({ include_building_groups: on }), 'Buildings that list a starting rent instead of single homes'),
             toggle('Count free months in the rent', model.limits.use_net_effective, (on) => set({ use_net_effective: on }), 'Ranks by the rent averaged over the lease, when a listing gives free months')))),
         h('div', { class: 'limits-map' }, areaPainter(page)));

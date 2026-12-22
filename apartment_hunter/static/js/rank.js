@@ -230,7 +230,8 @@ export function failures(home, p) {
   const out = [];
   const fail = (key, reason) => out.push({ key, reason });
 
-  if (!p.sources.includes(home.source)) fail('sources', 'Source turned off');
+  const own = home.source === 'own'; // The visitor added it, so no site and no unlisted area rules it out.
+  if (!own && !p.sources.includes(home.source)) fail('sources', 'Source turned off');
   if (home.kind === 'building_group' && !(limits.include_building_groups ?? true)) {
     fail('include_building_groups', 'Zillow building group');
   }
@@ -238,7 +239,7 @@ export function failures(home, p) {
   if (!isNum(price) || price <= 0) {
     fail('no_price', 'No price');
   } else {
-    if (price > (limits.price_max ?? 1e9)) fail('price_max', 'Over budget');
+    if (!limits.no_budget && price > (limits.price_max ?? 1e9)) fail('price_max', 'Over budget');
     if (price < (limits.price_min ?? 0)) fail('price_min', 'Under minimum rent');
   }
   const { beds, baths } = home;
@@ -250,7 +251,8 @@ export function failures(home, p) {
   }
   if (isNum(baths) && baths < (limits.baths_min ?? 0)) fail('baths_min', 'Too few bathrooms');
   if (home.sqft && home.sqft < (limits.sqft_min ?? 0)) fail('sqft_min', 'Too small');
-  if (!ctx.areas.inSelection(home.area_id, p.selected)) fail('areas', 'Outside selected areas');
+  const placed = !own || ctx.areas.byId.has(home.area_id);
+  if (placed && !ctx.areas.inSelection(home.area_id, p.selected)) fail('areas', 'Outside selected areas');
   if (ctx.areas.tierOf(home.area_id, ctx.tiers).tier > (limits.max_tier ?? 4)) {
     fail('max_tier', 'Neighborhood tier too low');
   }
@@ -348,13 +350,13 @@ function sameBuilding(a, aKey, b, bKey) {
   return metres !== null && metres <= 15;
 }
 
-// The best homes to go and see: one per building. `ranked` is rank().homes, best first.
+// The best homes to go and see: one per building, unless the visitor added both. `ranked` is rank().homes, best first.
 export function five(ranked, marks = {}, n = 5) {
   const picks = [];
   for (const home of ranked) {
     if (marks?.[home.id]?.state === 'pass') continue;
     const key = addressKey(home);
-    const pick = picks.find((p) => sameBuilding(p.home, p.key, home, key));
+    const pick = home.source !== 'own' && picks.find((p) => sameBuilding(p.home, p.key, home, key));
     if (pick) pick.more.push(home.id);
     else if (picks.length < n) picks.push({ home, key, more: [] });
   }

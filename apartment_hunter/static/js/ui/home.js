@@ -1,6 +1,7 @@
 // One home, opened: pictures, why it ranks where it does, its sun, rent, trips, and what the photos and the listing say.
 
 import { hasPoint, isNum, toXY } from '../geo.js';
+import { webLink } from '../own.js';
 import { CRITERION_IDS, unverifiedMustHaves } from '../rank.js';
 import { badges, keepButton, passButton, reasonsList } from './five.js';
 import { SITE, bedsWord, calm, day, floorWord, h, icon, isText, lineLook, money, ordinal, parseDay, placeName, plural, sizeWord, stamp } from './dom.js';
@@ -12,6 +13,7 @@ const sentence = (value) => {
   const text = (Array.isArray(value) ? value.filter(isText).join('; ') : isText(value) ? value : '').trim().replace(/\s+/g, ' ');
   return text && !/^(none|no|n\/a|nothing)\.?$/i.test(text) ? text[0].toUpperCase() + text.slice(1) : null;
 };
+const siteOf = (url) => Object.entries(SITE).find(([id]) => url.includes(`${id}.com/`))?.[1] || new URL(url).hostname.replace(/^www\./, '');
 const safeLink = (url) => (/^https:\/\/([a-z0-9-]+\.)*(streeteasy|zillow)\.com\//i.test(url || '') ? url : null);
 
 export function mountHome(page, root) {
@@ -117,17 +119,20 @@ export function mountHome(page, root) {
       h('div', { class: 'sheet-bar' },
         h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Close', onclick: () => page.closeHome() }, icon('close')),
         h('b', { class: 'sheet-rank' }, home.rank ? `${ordinal(home.rank)} of ${model.ranked.length}` : 'Outside your limits'),
+        page.own ? h('span', { class: 'sheet-own' },
+          h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Change', 'data-tip': 'Change its facts or photos', onclick: () => page.openAdd(model.byId.get(home.id)) }, icon('edit')),
+          h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Remove', 'data-tip': 'Remove', onclick: () => page.removeHome(home) }, icon('remove'))) : null,
         list.length > 1 ? h('span', { class: 'sheet-steps' },
           h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Previous home', onclick: () => move(-1) }, icon('back')),
           h('span', null, at >= 0 ? `${at + 1} / ${list.length}` : ''),
           h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Next home', onclick: () => move(1) }, icon('next'))) : null),
-      gallery(home), headline(home), whySection(home), sunSection(page, home), rentSection(page, home), tripsAt, photoSection(home), wordsSection(home));
+      gallery(home), headline(home), whySection(home), sunSection(page, home), rentSection(page, home), tripsAt, page.own ? '' : photoSection(home), page.own && !home.detail ? '' : wordsSection(home));
     return undefined;
   }
 
   function gallery(home) {
     const photos = (home.photos || []).filter(isText);
-    if (!photos.length) return h('div', { class: 'gallery is-empty' }, 'No photo');
+    if (!photos.length) return page.own ? h('div', { class: 'gallery is-empty' }, h('button', { type: 'button', class: 'button', onclick: () => page.openAdd(model.byId.get(home.id)) }, icon('photo'), 'Add photos')) : h('div', { class: 'gallery is-empty' }, 'No photo');
     const image = h('img', { src: photos[photo], alt: `${placeName(home)}, photo ${photo + 1} of ${photos.length}` });
     const go = (by) => {
       photo = (photo + by + photos.length) % photos.length;
@@ -149,7 +154,7 @@ export function mountHome(page, root) {
     const guessed = isNum(home.floor_estimated) ? `about ${ordinal(Math.max(1, home.floor_estimated))} floor, from the photos` : null;
     const facts = [bedsWord(home), isNum(home.baths) && home.baths > 0 ? plural(home.baths, 'bath') : null, sizeWord(home), floorWord(home) || guessed,
       free ? (free <= new Date() ? 'Free now' : `Free from ${day(free)}`) : null, unitsWord(home) ? `${unitsWord(home)} free` : null, home.furnished ? 'Furnished' : null].filter(Boolean);
-    const links = Object.entries({ [home.source]: home.url, ...(home.urls || {}) }).map(([site, url]) => [SITE[site] || site, safeLink(url)]).filter(([, url]) => url);
+    const links = page.own ? [webLink(home.url)].filter(Boolean).map((url) => [siteOf(url), url]) : Object.entries({ [home.source]: home.url, ...(home.urls || {}) }).map(([site, url]) => [SITE[site] || site, safeLink(url)]).filter(([, url]) => url);
     const comparing = model.compare.includes(home.id);
     return h('div', { class: 'headline' },
       h('div', { class: 'headline-top' }, h('div', null, h('b', { class: 'rent' }, `${home.price_is_from ? 'from ' : ''}${money(home.price)}`), h('h2', null, placeName(home)), h('p', { class: 'where' }, [home.area_name, home.borough].filter((v, i, all) => v && all.indexOf(v) === i).join(', '))),

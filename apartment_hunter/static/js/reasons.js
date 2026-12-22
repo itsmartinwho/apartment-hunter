@@ -25,7 +25,7 @@ export const TEXT = {
   price(home, good, ctx) {
     const price = effectivePrice(home, ctx.limits);
     const max = ctx.limits?.price_max;
-    if (!isNum(price) || !isNum(max) || max <= 0) return null;
+    if (!isNum(price) || !isNum(max) || max <= 0 || ctx.limits.no_budget) return null;
     if (good) return max - price >= 100 ? `${money(max - price)} under budget` : null;
     if (price > max) return 'Over your budget';
     return price >= 0.9 * max ? 'Top of your budget' : null;
@@ -55,7 +55,9 @@ export const TEXT = {
     const n = home.lines_nearby?.length || 0;
     if (good) return n >= 4 ? `${plural(n, 'subway line')} nearby` : null;
     if (n > 2) return null;
-    return n ? `Only ${plural(n, 'subway line')}` : 'No subway nearby';
+    if (n) return `Only ${plural(n, 'subway line')}`;
+    const walk = home.subway?.walk_min;
+    return isNum(walk) ? `${Math.round(walk)} min to the subway` : 'No subway nearby';
   },
   travel(home, good, ctx) {
     const average = averageTrip(home, ctx);
@@ -139,6 +141,7 @@ export const TEXT = {
   },
 };
 
+const FEW = 6;
 const medians = new WeakMap();
 
 function median(values) {
@@ -153,7 +156,9 @@ function fieldMedians(field, ctx) {
   let out = medians.get(field);
   if (out) return out;
   const scores = field.map((h) => h.scores || criterionScores(h, ctx));
-  out = Object.fromEntries(CRITERION_IDS.map((id) => [id, median(scores.map((s) => s[id]).filter(isNum))]));
+  // A visitor's first homes are too few to be a yardstick: each is then held against the middle mark.
+  const few = field.length < FEW && field[0]?.source === 'own';
+  out = Object.fromEntries(CRITERION_IDS.map((id) => [id, few ? 0.5 : median(scores.map((s) => s[id]).filter(isNum))]));
   medians.set(field, out);
   return out;
 }

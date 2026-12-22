@@ -4,18 +4,24 @@ Out of hundreds of New York rentals, the five to go and see this week, and why t
 
 ![Five homes to see on a sunlit model of New York, each with its rent, its reasons and what it gives up](docs/screenshot.png)
 
-The homes in this picture are invented.
+**[Open it in your browser](https://apartment-hunter-iota.vercel.app)**. It starts with invented homes, as in this picture.
 
-## Look around first
+## Add the homes you are looking at
+
+On the website, press **Add your own**. Copy a listing's page, its link or just its address, and paste it. The page reads the address, rent, size and dates from the text. Check them, add photos if you like, and the home takes its place in the ranking, with its sunlight, its trips and its spot on the map.
+
+Your homes stay in your browser. Nothing you paste is sent anywhere, and the page never opens the link.
+
+## Search hundreds at once
+
+The website cannot search listing sites. The tool on your computer can. To look around first:
 
 ```bash
 uv sync
 uv run hunt --demo
 ```
 
-This opens the page with 172 invented homes in real buildings. It needs no keys and no Chrome connection, and it contacts no listing site.
-
-## Find your own
+This opens the same page as the website, with 172 invented homes in real buildings. It needs no keys and no Chrome connection, and it contacts no listing site. For real homes:
 
 ```bash
 uv run hunt
@@ -103,13 +109,13 @@ Every score runs from 0 to 1, and an unknown value counts as 0.5. The total is t
 
 The gentler-search settings (pages per site, pauses, the wait at a human check) are in the page's settings.
 
-## The demo as a website
+## The website
 
 ```bash
 uv run hunt --export-demo site
 ```
 
-This writes the demo as static files that any web host can serve. The export holds only invented homes and open data.
+This writes the website as static files that any web host can serve. It holds only invented homes and open data. Vercel builds the same files after each push, as [vercel.json](vercel.json) says. To host your own, import a fork of this repo in Vercel: it needs no settings and no keys.
 
 ## Development
 
@@ -138,8 +144,10 @@ uv run python scripts/browser_check.py
 | [preferences.py](apartment_hunter/preferences.py) | Search in your own words: proposals and checks |
 | [pipeline.py](apartment_hunter/pipeline.py) | Search, inspect, and deep look jobs |
 | [server.py](apartment_hunter/server.py) | Local HTTP API and the `hunt` command |
-| [demo.py](apartment_hunter/demo.py) | The demo and its export |
+| [demo.py](apartment_hunter/demo.py) | The demo and the website |
 | [static/js/](apartment_hunter/static/js) | Ranking, reasons, sun, trips, fair rent, plan, the drawn city |
+| [static/js/paste.js](apartment_hunter/static/js/paste.js) | Reading a pasted listing |
+| [static/js/backend-own.js](apartment_hunter/static/js/backend-own.js) | A visitor's own homes, kept in the browser |
 | [static/js/ui/](apartment_hunter/static/js/ui) | The page |
 
 | Script | Rebuilds |

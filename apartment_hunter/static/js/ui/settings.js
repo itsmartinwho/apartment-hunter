@@ -1,6 +1,7 @@
 // Settings: how gently the tool treats the listing sites, the keys it has, what the last search did, and credits.
 
 import { SITE, clock, count, h, icon, info, isText, plural, stamp } from './dom.js';
+import { REPO } from './add.js';
 import { layer, toast } from './layers.js';
 
 const GENTLE = [
@@ -19,11 +20,22 @@ export function mountSettings(page) {
       const { keys = {}, settings = {} } = model.config;
       const run = model.lastSearch;
       body.append(
-        page.demo ? null : h('section', { class: `setting${part === 'keys' ? ' is-asked' : ''}`, id: 'setting-keys' }, h('h3', null, icon('key'), 'Keys'),
+        page.demo || page.own ? null : h('section', { class: `setting${part === 'keys' ? ' is-asked' : ''}`, id: 'setting-keys' }, h('h3', null, icon('key'), 'Keys'),
           h('p', { class: `key-state${keys.photos ? ' is-on' : ''}` }, icon(keys.photos ? 'check' : 'close', 18), keys.photos ? 'Photo checks are on' : 'Photo checks need two keys'),
           h('p', { class: `key-state${keys.text ? ' is-on' : ''}` }, icon(keys.text ? 'check' : 'close', 18), keys.text ? 'Searching in your own words is on' : 'Searching in your own words needs two keys'),
           keys.photos && keys.text ? null : h('div', { class: 'key-how' }, h('code', null, 'TYPESAFE_API_KEY=…', h('br'), 'TEXT_MODEL_API_KEY=…'), h('p', null, 'Put them in the file .env and start the tool again. The second is an OpenRouter key. Searching, sunlight, trips and fair rent need no key.'))),
-        h('section', { class: 'setting' }, h('h3', null, icon('refresh'), 'Going easy on the sites', info('The same search is not loaded twice within 10 minutes.|After a human check or a refusal, a site rests for at least 15 minutes.|Nothing is retried by itself.')),
+        page.own ? h('section', { class: 'setting' }, h('h3', null, icon('keep'), 'Your homes', info('They stay in this browser. Nothing you add is sent anywhere.')),
+          h('div', { class: 'choices' }, h('button', { type: 'button', class: 'button', disabled: !model.homes.length, onclick: async (event) => {
+            event.currentTarget.disabled = true;
+            const back = await model.backend.clear();
+            await model.reload();
+            toast('Your homes are removed', async () => {
+              await back();
+              await model.reload();
+            });
+          } }, icon('remove'), 'Remove them all'),
+          h('a', { class: 'button', href: './?demo' }, icon('eye'), 'See invented homes'))) : null,
+        page.own ? null : h('section', { class: 'setting' }, h('h3', null, icon('refresh'), 'Going easy on the sites', info('The same search is not loaded twice within 10 minutes.|After a human check or a refusal, a site rests for at least 15 minutes.|Nothing is retried by itself.')),
           GENTLE.map(([key, label, low, high, unit, tip]) => {
             const input = h('input', { type: 'number', class: 'number', min: low, max: high, value: model.safety[key], onchange: () => {
               const value = Math.min(high, Math.max(low, Math.round(+input.value || low)));
@@ -36,12 +48,13 @@ export function mountSettings(page) {
         run ? h('section', { class: 'setting' }, h('h3', null, icon('search'), `Last search, ${stamp(run.finished || run.started)}`),
           h('table', { class: 'runs' }, Object.entries(run.stats || {}).filter(([site]) => SITE[site]).map(([site, s]) => h('tr', null, h('th', null, SITE[site]), h('td', null, `${count(s.found) || 0} homes${s.total > s.found ? ` of ${count(s.total)}` : ''}`), h('td', null, plural(s.page_loads || 0, 'page')), h('td', { class: 'flag' }, s.error || ''))))) : null,
         model.events?.length ? h('details', { class: 'setting' }, h('summary', null, 'What the tool did'), h('ol', { class: 'log' }, [...model.events].reverse().map((e) => h('li', { class: e.level === 'error' ? 'is-error' : null }, h('span', null, time(e.t || e.time)), e.message)))) : null,
+        page.only ? h('section', { class: 'setting' }, h('h3', null, icon('search'), 'Search hundreds of homes at once'), h('a', { class: 'button', href: REPO }, icon('link'), 'Get the free tool')) : null,
         page.demo ? h('section', { class: 'setting' }, h('h3', null, icon('undo'), 'Invented homes'), h('button', { type: 'button', class: 'button', onclick: () => model.backend.startOver() }, 'Start the tour again')) : null,
         h('details', { class: 'setting' }, h('summary', null, 'Sources and credits'), h('ul', { class: 'credits' },
           h('li', null, 'Buildings, heights and lots: NYC Open Data and NYC Planning'), h('li', null, 'Subway: Metropolitan Transportation Authority'),
           h('li', null, 'Streets, parks and shoreline: © ', h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, 'OpenStreetMap'), ' contributors'),
           h('li', null, 'Letters: Jost and Atkinson Hyperlegible Next'),
-          page.demo ? null : [['Photo model', settings.vision_model], ['Judging model', settings.typesafe_model], ['Words model', settings.text_model], ['Chrome', settings.chrome_mode === 'dedicated' ? 'its own profile' : 'yours']].filter(([, v]) => isText(v)).map(([k, v]) => h('li', null, `${k}: ${v}`)),
+          page.demo || page.own ? null : [['Photo model', settings.vision_model], ['Judging model', settings.typesafe_model], ['Words model', settings.text_model], ['Chrome', settings.chrome_mode === 'dedicated' ? 'its own profile' : 'yours']].filter(([, v]) => isText(v)).map(([k, v]) => h('li', null, `${k}: ${v}`)),
           page.demo ? h('li', { class: 'photo-credits' }) : null)));
       if (page.demo) {
         const photos = await fetch('demo/photos/photos.json').then((r) => r.json()).catch(() => []);
@@ -52,7 +65,7 @@ export function mountSettings(page) {
       if (part) body.querySelector(`#setting-${part}`)?.scrollIntoView();
     });
   };
-  model.on('saved', (ok) => !ok && toast('Your changes are not saved: the tool does not answer', null, { warn: true }));
+  model.on('saved', (ok) => !ok && toast(page.own ? 'Your changes are not saved: this browser has no room' : 'Your changes are not saved: the tool does not answer', null, { warn: true }));
 }
 const time = (text) => {
   const m = /[T ](\d{2}):(\d{2})/.exec(text || '');

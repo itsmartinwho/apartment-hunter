@@ -108,13 +108,16 @@ function match(query, key, anyOrder) {
 
 const queryOf = (list) => ({ list, squash: list.join('') });
 
+// The one spelling of a street that all its spellings share: "East Ninth Street" and "E 9th St" are one.
+export const streetName = (name) => keyOf(name).forms.map((f) => f[0]).join(' ');
+
 // Streets: one entry per name as typed ("Fifth Av" and "5th Av" are one), numbers decoded only when asked for.
 export function parseAddresses(json) {
   const table = typeof json === 'string' ? JSON.parse(json) : json;
   const byName = new Map();
   for (const [name, flat] of Object.entries(table)) {
     const plain = name.replace(/^1\/2\s+/, '');
-    const id = keyOf(plain).forms.map((f) => f[0]).join(' ');
+    const id = streetName(plain);
     let street = byName.get(id);
     if (!street) byName.set(id, (street = { name: plain, key: null, parts: [], count: 0, biggest: 0, rows: null }));
     street.parts.push(flat);
