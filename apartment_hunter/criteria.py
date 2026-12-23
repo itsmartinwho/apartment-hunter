@@ -6,9 +6,9 @@ from .areas import DEFAULT_SEARCH_AREAS
 
 CRITERIA = [
     {"id": "price", "label": "Price", "pass": 1, "weight": 8, "group": "cost",
-     "help": "Lower rent within your range scores higher."},
+     "help": "Lower rent within your range scores higher, down to 70 percent of your highest rent."},
     {"id": "value", "label": "Fair rent", "pass": 1, "weight": 5, "group": "cost",
-     "help": "Rent against similar homes nearby: cheaper than they are scores higher."},
+     "help": "Rent against similar homes nearby: cheaper scores higher, but not when it is oddly cheap."},
     {"id": "neighborhood", "label": "Neighborhood tier", "pass": 1, "weight": 10, "group": "location",
      "help": "Your tier for the neighborhood: tier 1 scores highest."},
     {"id": "subway", "label": "Subway walk", "pass": 1, "weight": 5, "group": "location",
@@ -16,7 +16,7 @@ CRITERIA = [
     {"id": "lines", "label": "Subway lines nearby", "pass": 1, "weight": 2, "group": "location",
      "help": "Different subway lines within an 8-minute walk."},
     {"id": "travel", "label": "Trips to your places", "pass": 1, "weight": 6, "group": "location",
-     "help": "Average travel time to the places you added: shorter trips score higher."},
+     "help": "Average travel time to the places you added, or to Midtown and Downtown before you add any."},
     {"id": "size", "label": "Size", "pass": 1, "weight": 6, "group": "space",
      "help": "Square feet. When a listing does not say, the tool estimates from bedrooms and bathrooms."},
     {"id": "bedrooms", "label": "Bedrooms", "pass": 1, "weight": 3, "group": "space",

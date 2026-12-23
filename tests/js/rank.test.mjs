@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import {
   CRITERION_IDS, DEFAULT_WEIGHTS, GROUPS, composite, criterionScores, effectivePrice, failedLimits, five,
-  groupWeight, rank, round4, scaleGroup, unverifiedMustHaves,
+  groupWeight, leastRent, rank, round4, scaleGroup, unverifiedMustHaves, usualBeds,
 } from '../../apartment_hunter/static/js/rank.js';
 import { LIMITS, context, listing, random } from './fixtures.mjs';
 
@@ -15,7 +15,13 @@ const firstReason = (home, limits) => failedLimits(home, context(limits))[0]?.re
 test('price scores cheaper higher', () => {
   const at = (price) => scores(listing({ price }), { price_max: 7000 }).price;
   assert.ok(at(3500) > at(6500));
-  assert.equal(at(2800), 1); // 40 percent of the maximum.
+  assert.equal(at(4900), 1); // 70 percent of the maximum.
+  assert.equal(at(1200), at(4900)); // Far below it is another kind of home, not a better one.
+});
+
+test('what a first search starts with goes with the highest rent', () => {
+  assert.deepEqual([3000, 4500, 5000, 6500, 8000, 12000].map(usualBeds), [[0, 1], [1, 1], [1, 2], [1, 2], [2, 3], [3, 4]]);
+  assert.equal(leastRent(6500), 3300);
 });
 
 test('net effective is optional', () => {
@@ -125,6 +131,29 @@ test('sunlight, travel and value come from the context and are unknown without i
   assert.deepEqual([known.sunlight, known.travel, known.value], [0.5, 0.5, 1]);
   assert.equal(scores(listing(), {}, { fair: new Map([['se:1', { gap: -0.15 }]]) }).value, 0);
   assert.equal(scores(listing(), {}, { trips: new Map([['se:1', []]]) }).travel, null);
+});
+
+test('a rent far under similar homes is no bargain', () => {
+  const value = (gap) => scores(listing(), {}, { fair: new Map([['se:1', { gap }]]) }).value;
+  assert.equal(value(0.2), 1);
+  assert.equal(value(0.3), 0);
+});
+
+test('without places, a central home scores higher; the first place takes over', () => {
+  const central = (minutes, more = {}) => scores(listing(), {}, { central: new Map([['se:1', minutes]]), ...more }).travel;
+  assert.equal(central([10, 20]), 0.875);
+  assert.equal(central([50, 60]), 0);
+  assert.equal(central([null, null]), null);
+  assert.equal(central([10, 20], { places: [{ label: 'Work' }], trips: new Map([['se:1', [null]]]) }), null);
+  assert.deepEqual(failedLimits(listing(), context({ max_travel_min: 5 }, { central: new Map([['se:1', [50, 60]]]) })), []);
+});
+
+test('a floor its building does not have is not believed', () => {
+  const light = new Map([['se:1', { floorKnown: false }]]);
+  assert.equal(scores(listing({ floor: 36 }), {}, { light }).floor, null);
+  assert.equal(rank([listing({ floor: 36 })], context({}, { light })).homes[0].floor, null);
+  assert.equal(scores(listing({ floor: 20 }), {}, { light: new Map([['se:1', { floorKnown: true }]]) }).floor, 1);
+  assert.equal(scores(listing({ floor: 20, source: 'own' }), {}, { light }).floor, 1); // Its visitor said so.
 });
 
 test('the trip limit is off at 0 and ignores unknown trips', () => {

@@ -56,6 +56,7 @@ export function choices(options, isOn, pick, label) {
     },
   }, text)));
   paint();
+  row.paint = paint; // For when something else changes the choice.
   return row;
 }
 

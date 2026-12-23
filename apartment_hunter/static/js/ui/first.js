@@ -1,6 +1,7 @@
 // The very first start, with nothing found yet: the few things a search needs, or a look around.
 
 import { hasExtension } from '../extension.js';
+import { leastRent, usualBeds } from '../rank.js';
 import { SITE, h, icon, money } from './dom.js';
 import { homeForm } from './add.js';
 import { choices, field } from './layers.js';
@@ -20,11 +21,25 @@ export function mountFirst(page, root) {
     if (!empty) return;
     const most = model.limits.no_budget ? FIRST_RENT : model.limits.price_max;
     const rent = h('input', { type: 'range', class: 'dialer', min: 1000, max: 12000, step: 100, value: most, 'aria-label': 'Highest rent' });
-    const out = h('b', { class: 'rent' }, `Up to ${money(most)}`);
-    const keepRent = () => model.setLimits({ price_max: +rent.value, price_min: Math.min(model.limits.price_min, +rent.value), ...(page.own ? { no_budget: false } : {}) });
+    const words = () => (page.own ? `${money(leastRent(+rent.value))} to ${money(+rent.value)}` : `Up to ${money(+rent.value)}`);
+    const out = h('b', { class: 'rent' }, words());
+    let size = [model.limits.beds_min, model.limits.beds_max];
+    // The bedrooms go with the rent until they are chosen.
+    let follows = page.own && (model.limits.no_budget || String(size) === String(usualBeds(most)));
+    if (follows) size = usualBeds(most);
+    const keepRent = () => model.setLimits({ beds_min: size[0], beds_max: size[1], price_max: +rent.value, ...(page.own ? { price_min: leastRent(+rent.value), no_budget: false } : { price_min: Math.min(model.limits.price_min, +rent.value) }) });
     const fill = () => rent.style.setProperty('--at', `${((rent.value - 1000) / 11000) * 100}%`);
+    const beds = choices([[0, 'Studio'], [1, '1'], [2, '2'], [3, '3'], [4, '4+']], (n) => n >= size[0] && n <= size[1], (n) => {
+      size = size[0] === size[1] && n !== size[0] ? [Math.min(n, size[0]), Math.max(n, size[1])] : [n, n];
+      follows = false;
+      keepRent();
+    }, 'Bedrooms');
     rent.addEventListener('input', () => {
-      out.textContent = `Up to ${money(+rent.value)}`;
+      out.textContent = words();
+      if (follows) {
+        size = usualBeds(+rent.value);
+        beds.paint();
+      }
       fill();
     });
     rent.addEventListener('change', keepRent);
@@ -33,8 +48,7 @@ export function mountFirst(page, root) {
     card.replaceChildren(...[
       h('h2', null, 'What are you looking for?'),
       field('Rent', out, rent),
-      field('Bedrooms', choices([[0, 'Studio'], [1, '1'], [2, '2'], [3, '3'], [4, '4+']], (n) => n >= model.limits.beds_min && n <= model.limits.beds_max,
-        (n) => model.setLimits(model.limits.beds_min === model.limits.beds_max && n !== model.limits.beds_min ? { beds_min: Math.min(n, model.limits.beds_min), beds_max: Math.max(n, model.limits.beds_max) } : { beds_min: n, beds_max: n }), 'Bedrooms')),
+      field('Bedrooms', beds),
       h('div', { class: 'first-more' },
         h('button', { type: 'button', class: 'button', onclick: () => page.openLimits() }, icon('location'), 'Neighborhoods and more'),
         h('button', { type: 'button', class: 'button', onclick: () => page.openPlaces() }, icon('train'), place ? `${model.places.map((p) => p.label).join(', ')}` : 'Where you work')),

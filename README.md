@@ -53,7 +53,7 @@ Searching, ranking, sunlight, trips, fair rent and the visiting plan need **no k
 - **Fair rent.** The rent beside similar homes found in the same searches, the rent with free months counted in, and the cash to move in.
 - **New and cheaper.** What appeared, and what changed its rent, since the last search.
 - **Visits.** An order for the visits with subway times, and the hours when the sun comes in. Copy it, or save it to your calendar.
-- **Limits.** Rent, bedrooms, bathrooms, size, dates, walk to the subway, trip time, must-haves, sites, and a map where you paint the neighborhoods you love, like or rule out.
+- **Limits.** Rent, bedrooms, bathrooms, size, dates, walk to the subway, trip time, must-haves, sites, and a map where you paint the neighborhoods you love, like or rule out. A first search on the website starts from half your highest rent up to it, the bedrooms that rent usually buys, and central Manhattan and Brooklyn; change any of it.
 - **In your own words.** "Chelsea or West Village, under $6,500, light matters most." You see each change before it is made, and you can undo it.
 - **All homes, side by side.** The whole list in tiers, and up to three homes compared line by line.
 - **Photo check and deep look.** A vision model describes the photos and Jev judges them. A deep look also opens the listing's own page and reads its description and amenities.

@@ -1,5 +1,6 @@
 // The top line: what is being looked for, the three views, and the search.
 
+import { CENTRAL_AREAS } from '../areas.js';
 import { canInstall, hasExtension } from '../extension.js';
 import { isNum } from '../geo.js';
 import { AMENITY_LABELS } from '../rank.js';
@@ -16,7 +17,8 @@ export function limitsWords(model) {
   words.push(high >= 4 ? (low ? `${low}+ beds` : 'Any size') : low === high ? bedsWord({ beds: low }) : `${low || 'Studio'} to ${high} beds`);
   if (limits.baths_min > 1) words.push(`${limits.baths_min}+ baths`);
   const names = limits.areas.map((id) => model.areas.byId.get(id)?.name).filter(Boolean);
-  words.push(names.length === 2 ? names.join(' and ') : names.length > 1 ? `${names[0]} +${names.length - 1}` : names[0] || 'Everywhere');
+  const central = limits.areas.length === CENTRAL_AREAS.length && CENTRAL_AREAS.every((id) => limits.areas.includes(id));
+  words.push(central ? 'Central areas' : names.length === 2 ? names.join(' and ') : names.length > 1 ? `${names[0]} +${names.length - 1}` : names[0] || 'Everywhere');
   if (limits.move_in_from && limits.move_in_by) words.push(`${day(limits.move_in_from)} to ${day(limits.move_in_by)}`);
   for (const need of limits.must_have) words.push(AMENITY_LABELS[need]);
   if (isNum(limits.max_travel_min) && limits.max_travel_min > 0) words.push(`Trips under ${limits.max_travel_min} min`);

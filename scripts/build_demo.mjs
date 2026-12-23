@@ -25,7 +25,7 @@ const readJson = (path) => JSON.parse(readFileSync(`${PKG}/${path}`, 'utf8'));
 const TODAY = Date.UTC(2026, 11, 22) / 86_400_000; // Only the offsets are written; this stands for "today".
 const isoDay = (day) => new Date(day * 86_400_000).toISOString().slice(0, 10);
 
-let seed = 20261222;
+let seed = 20261223;
 const rand = () => {
   seed = (seed + 0x6d2b79f5) | 0;
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);

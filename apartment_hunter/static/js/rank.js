@@ -6,6 +6,8 @@ export const TIER_SCORE = { 1: 1, 2: 0.65, 3: 0.3, 4: 0 };
 export const TIER_CUTS = [0.1, 0.3, 0.6]; // Tier 1 is the top 10 percent, then the next 20, then the next 30.
 const BUILDING_TRUST = 0.6; // Building-group photos show the building and model units, not your unit.
 const FLOOR_LEVELS = [0, 3, 8, 18]; // Typical floor for each Jev floor_estimate level.
+const ENOUGH_SAVED = 0.7; // Share of the highest rent. Below it, cheaper is no longer better: it is another kind of home.
+export const ODDLY_CHEAP = 0.3; // Share under similar homes: an income limit, a room in a shared home, or a false listing.
 const PASS2 = ['views', 'light', 'windows', 'renovation', 'space'];
 
 // Same ids, order and weights as criteria.py; a test holds them together.
@@ -29,6 +31,17 @@ export const AMENITY_LABELS = {
   pets: 'Pets allowed', gym: 'Gym',
 };
 const ZILLOW_CANNOT_FILTER = new Set(['doorman', 'laundry_building']);
+
+// Where the rent starts until the renter says otherwise: homes at half the highest rent are another kind of home.
+export const leastRent = (most) => Math.round(most / 200) * 100;
+
+// The bedrooms a highest rent usually buys in the central areas, until the renter picks: [fewest, most], 4 means 4 or more.
+export function usualBeds(most) {
+  if (most < 3500) return [0, 1];
+  if (most < 5000) return [1, 1];
+  if (most < 7000) return [1, 2];
+  return most < 9000 ? [2, 3] : [3, 4];
+}
 
 const groupById = (group) => GROUPS.find((g) => g.id === (group?.id ?? group));
 const weightOf = (weights, id) => weights?.[id] ?? DEFAULT_WEIGHTS[id];
@@ -137,6 +150,12 @@ export function estimatedFloor(home) {
     .map(([level, p]) => FLOOR_LEVELS[Number(level)] * p));
 }
 
+// The floor, unless the unit number promises one its building does not have: "36A" in an eight-storey house.
+export function believedFloor(home, ctx) {
+  if (!isNum(home.floor)) return null;
+  return home.source !== 'own' && ctx.light?.get(home.id)?.floorKnown === false ? null : home.floor;
+}
+
 // Average minutes to the renter's places, or null when none is known.
 export function averageTrip(home, ctx) {
   let sum = 0;
@@ -150,6 +169,13 @@ export function averageTrip(home, ctx) {
   return n ? sum / n : null;
 }
 
+// Average minutes to Midtown and Downtown: how central a home is, for a renter who has named no places.
+export function centralTrip(home, ctx) {
+  if (ctx.places?.length) return null;
+  const minutes = (ctx.central?.get(home.id) || []).filter(isNum);
+  return minutes.length ? minutes.reduce((a, b) => a + b) / minutes.length : null;
+}
+
 export function criterionScores(home, ctx) {
   const limits = ctx.limits || {};
   const s = {};
@@ -157,29 +183,30 @@ export function criterionScores(home, ctx) {
 
   const price = effectivePrice(home, limits);
   const high = limits.price_max || 0;
-  const low = Math.max(limits.price_min || 0, 0.4 * high);
+  const low = Math.max(limits.price_min || 0, ENOUGH_SAVED * high);
   if (isNum(price) && price > 0 && high > 0) {
     s.price = high > low ? clamp((high - price) / (high - low)) : Number(price <= high);
   }
   const gap = ctx.fair?.get(home.id)?.gap;
-  if (isNum(gap)) s.value = clamp(0.5 + gap / 0.3);
+  if (isNum(gap)) s.value = gap >= ODDLY_CHEAP ? 0 : clamp(0.5 + gap / 0.3); // Too cheap to be a bargain.
 
   if (home.area_id != null) s.neighborhood = TIER_SCORE[ctx.areas.tierOf(home.area_id, ctx.tiers).tier];
   if (home.subway) {
     s.subway = clamp((15 - home.subway.walk_min) / 12);
     s.lines = clamp((home.lines_nearby?.length || 0) / 8);
   }
-  const trip = averageTrip(home, ctx);
+  const trip = averageTrip(home, ctx) ?? centralTrip(home, ctx);
   if (trip !== null) s.travel = clamp((50 - trip) / 40);
 
   const sqft = home.sqft || home.sqft_estimated;
   if (sqft) s.size = clamp((sqft - 450) / 850);
   if (isNum(home.beds)) s.bedrooms = clamp((home.beds - (limits.beds_min ?? 0) + 1) / 3);
 
+  const said = believedFloor(home, ctx);
   if (home.is_penthouse) {
     s.floor = 1;
-  } else if (isNum(home.floor)) {
-    s.floor = clamp((home.floor - 1) / 19);
+  } else if (said !== null) {
+    s.floor = clamp((said - 1) / 19);
   } else {
     const floor = estimatedFloor(home);
     if (floor !== null) s.floor = 0.5 + (clamp((floor - 1) / 19) - 0.5) * photoTrust(home);
@@ -302,7 +329,7 @@ export const compareRanked = (a, b) => b.score - a.score
 
 export function scored(home, ctx) {
   const scores = criterionScores(home, ctx);
-  return { ...home, scores, score: composite(scores, ctx.weights), price_used: effectivePrice(home, ctx.limits) };
+  return { ...home, floor: believedFloor(home, ctx), scores, score: composite(scores, ctx.weights), price_used: effectivePrice(home, ctx.limits) };
 }
 
 export function rank(homes, ctx) {

@@ -73,10 +73,10 @@ export function mountOffer(page) {
   // `other`: what the visitor was about to do with the example: [words, action].
   page.offer = ({ other = null } = {}) => {
     if (hasExtension()) return window.location.assign('./?mine');
-    if (box) return undefined;
-    const close = () => box?.close();
+    if (box?.open) return undefined;
+    const close = () => mine.close();
     const second = page.welcome ? ['See an example', null] : other || (page.demo ? ['Add one yourself', () => window.location.assign('./?mine')] : null);
-    box = h('dialog', { tabindex: -1, class: `offer is-hello${page.welcome ? ' is-welcome' : ''}`, 'aria-labelledby': 'offer-title' },
+    const mine = h('dialog', { tabindex: -1, class: `offer is-hello${page.welcome ? ' is-welcome' : ''}`, 'aria-labelledby': 'offer-title' },
       h('button', { type: 'button', class: 'icon-button offer-close', 'aria-label': 'Close', onclick: close }, icon('close')),
       h('div', { class: 'offer-body' }, picture(),
         h('h2', { id: 'offer-title' }, 'Find your New\u00a0York apartment'),
@@ -87,15 +87,16 @@ export function mountOffer(page) {
             second[1]?.();
           } }, second[0]) : null),
         h('p', { class: 'offer-safe' }, icon('lock', 16), 'Free and private')));
+    box = mine;
     const stopWaiting = onArrival(() => {
-      box.querySelector('.offer-body').replaceChildren(h('p', { class: 'offer-done' }, icon('check', 44), 'Added'));
+      mine.querySelector('.offer-body').replaceChildren(h('p', { class: 'offer-done' }, icon('check', 44), 'Added'));
       setTimeout(() => window.location.assign('./?mine'), SHOW_DONE_MS);
     });
-    box.addEventListener('click', (event) => event.target === box && close());
-    box.addEventListener('close', () => {
+    mine.addEventListener('click', (event) => event.target === mine && close());
+    mine.addEventListener('close', () => { // Comes a moment late: another offer may already be open.
       stopWaiting();
-      box.remove();
-      box = null;
+      mine.remove();
+      if (box === mine) box = null;
       page.endWelcome();
     });
     document.querySelector('#layers').append(box);

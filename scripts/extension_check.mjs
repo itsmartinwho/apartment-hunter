@@ -223,6 +223,9 @@ async function first() {
     await chrome.install();
     await page.until('location.search === "?mine" && document.body.classList.contains("is-ready")', 15_000);
     check('the page goes on by itself once the extension is in', await page.until('document.querySelector(".first .is-main")?.textContent === "Search"'));
+    check('a first search begins with sensible limits', await page.run('document.querySelector(".first .rent").textContent === "$2,500 to $5,000" && !hunter.model.limits.areas.includes(100)'));
+    const beds = (most) => page.run(`(() => { const r = document.querySelector('.first .dialer'); r.value = ${most}; r.dispatchEvent(new Event('input')); return [...document.querySelectorAll('.first .segment[aria-pressed=true]')].map((x) => x.textContent).join(); })()`);
+    check('the bedrooms go with the rent', await beds(3000) === 'Studio,1' && await beds(8000) === '2,3' && await beds(5000) === '1,2');
     await nap(1500);
     await page.shot('wishes');
 

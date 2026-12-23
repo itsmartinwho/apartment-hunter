@@ -2,8 +2,10 @@
 // Wishes and added homes are in local storage; found homes and photos in a small database. Nothing here talks to a server:
 // a search is done by the browser extension, which hands over what it read.
 
-import { askFor } from './extension.js';
+import { CENTRAL_AREAS } from './areas.js';
+import { askFor, hasExtension } from './extension.js';
 import { completer, joinSites, layOver, readCapture, searchPages, SOURCES } from './found.js';
+import { leastRent, usualBeds } from './rank.js';
 import { SITE, clock } from './ui/dom.js';
 
 const KEY = 'apartment-hunter-homes';
@@ -12,12 +14,26 @@ const OPEN_LIMITS = { // Nothing is ruled out until the visitor says so.
   max_walk_min: 99, max_travel_min: 0, move_in_from: null, move_in_by: null, strict_move_in: false, no_ground_floor: false, must_have: [],
 };
 
+// A search has to begin somewhere sensible. Each is on the first card or one press away, and stays as the visitor sets it.
+const FIRST_LIMITS = { ...OPEN_LIMITS, areas: CENTRAL_AREAS, max_walk_min: 15 };
+
+// Wishes kept from before there were first limits: what was never touched takes them, what was chosen stays.
+function caughtUp(limits) {
+  const same = (key) => JSON.stringify(limits[key]) === JSON.stringify(OPEN_LIMITS[key]);
+  const out = { ...limits };
+  for (const key of ['areas', 'max_walk_min']) if (same(key)) out[key] = FIRST_LIMITS[key];
+  if (limits.no_budget) return out;
+  if (same('price_min')) out.price_min = leastRent(limits.price_max);
+  if (same('beds_min') && same('beds_max')) [out.beds_min, out.beds_max] = usualBeds(limits.price_max);
+  return out;
+}
+
 const load = () => {
   try {
     const kept = JSON.parse(localStorage.getItem(KEY));
-    return { homes: Array.isArray(kept?.homes) ? kept.homes : [], settings: kept?.settings || {}, search: kept?.search || null };
+    return { homes: Array.isArray(kept?.homes) ? kept.homes : [], settings: kept?.settings || {}, search: kept?.search || null, begun: Boolean(kept?.begun) };
   } catch {
-    return { homes: [], settings: {}, search: null };
+    return { homes: [], settings: {}, search: null, begun: false };
   }
 };
 export const hasOwnHomes = () => {
@@ -137,7 +153,14 @@ export function ownBackend() {
     own: true,
     async config() {
       config = await fetch('demo/config.json').then((r) => r.json());
-      const limits = { ...config.limits, ...OPEN_LIMITS };
+      if (hasExtension() && !kept.begun) {
+        if (kept.settings.limits) kept.settings.limits = caughtUp(kept.settings.limits);
+        kept.begun = true;
+        try {
+          keep();
+        } catch { /* No room: it is worked out again next time. */ }
+      }
+      const limits = { ...config.limits, ...(hasExtension() ? FIRST_LIMITS : OPEN_LIMITS) };
       // No neighborhood is loved or ruled out before the visitor says so.
       return { ...config, mode: 'own', keys: {}, default_limits: limits, limits, default_tiers: {}, tiers: {}, marks: {}, places: [], last_search: kept.search, ...kept.settings };
     },

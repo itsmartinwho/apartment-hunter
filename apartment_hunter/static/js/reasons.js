@@ -2,7 +2,7 @@
 
 import { isNum } from './geo.js';
 import {
-  CRITERION_IDS, GROUPS, averageTrip, criterionScores, dayNumber, effectivePrice, estimatedFloor,
+  CRITERION_IDS, GROUPS, ODDLY_CHEAP, averageTrip, believedFloor, centralTrip, criterionScores, dayNumber, effectivePrice, estimatedFloor,
 } from './rank.js';
 
 const FAMILY = {
@@ -61,6 +61,11 @@ export const TEXT = {
   },
   travel(home, good, ctx) {
     const average = averageTrip(home, ctx);
+    const central = average === null ? centralTrip(home, ctx) : null;
+    if (central !== null) {
+      if (good ? central > 25 : central < 35) return null;
+      return `${Math.round(central)} min to Midtown and Downtown`;
+    }
     if (average === null || (good ? average > 30 : average < 35)) return null;
     const trips = ctx.trips.get(home.id).map((min, i) => ({ min, label: ctx.places?.[i]?.label }))
       .filter((t) => isNum(t.min));
@@ -82,12 +87,13 @@ export const TEXT = {
     if (beds === 0) return 'Studio';
     return beds === 1 ? 'Only 1 bedroom' : null;
   },
-  floor(home, good) {
+  floor(home, good, ctx) {
     if (home.is_penthouse) return good ? 'Penthouse' : null;
-    if (isNum(home.floor)) {
-      if (good) return home.floor >= 5 ? `${ordinal(home.floor)} floor` : null;
-      if (home.floor > 3) return null;
-      return home.floor <= 0 ? 'Ground floor' : `${ordinal(home.floor)} floor`;
+    const floor = believedFloor(home, ctx);
+    if (floor !== null) {
+      if (good) return floor >= 5 ? `${ordinal(floor)} floor` : null;
+      if (floor > 3) return null;
+      return floor <= 0 ? 'Ground floor' : `${ordinal(floor)} floor`;
     }
     const estimate = estimatedFloor(home);
     if (estimate === null) return null;
@@ -163,8 +169,6 @@ function fieldMedians(field, ctx) {
   return out;
 }
 
-const ODDLY_CHEAP = 0.3; // Share under similar homes.
-
 // `field` is the list of matching homes (rank().homes); a new ranking is a new list.
 export function explain(home, field, ctx) {
   const middle = fieldMedians(field, ctx);
@@ -196,7 +200,7 @@ export function explain(home, field, ctx) {
   };
 
   const cost = pick(false, 2);
-  if (ctx.fair?.get(home.id)?.gap >= ODDLY_CHEAP) { // An income limit, a room in a shared home, or a false listing.
+  if (ctx.fair?.get(home.id)?.gap >= ODDLY_CHEAP) {
     cost.unshift({ id: 'value', group: 'cost', text: 'Oddly cheap: ask why', lift: 0 });
     cost.length = Math.min(2, cost.length);
   }

@@ -2,6 +2,9 @@
 
 export const DEFAULT_AREA_TIER = 3;
 
+// Where a first search on the website looks: Manhattan up to Central Park's north end, and the Brooklyn next to it.
+export const CENTRAL_AREAS = [102, 119, 135, 139, 301, 302, 303, 304, 305, 306, 307, 319, 320, 321, 322, 326, 328, 364];
+
 export function buildAreas(list) {
   const byId = new Map();
   for (const a of list || []) {

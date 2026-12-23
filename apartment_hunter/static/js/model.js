@@ -13,6 +13,7 @@ import { buildNetwork, reach, trip, tripMinutes, tripPath } from './travel.js';
 
 const SAVED = ['limits', 'weights', 'tiers', 'safety', 'marks', 'places'];
 const SAVE_AFTER_MS = 700;
+const CENTERS = [{ lat: 40.7536, lon: -73.9832 }, { lat: 40.7102, lon: -74.0079 }]; // Midtown (Bryant Park) and Downtown (Fulton St).
 
 export class Model {
   constructor(backend) {
@@ -22,6 +23,7 @@ export class Model {
     this.byId = new Map();
     this.light = new Map();
     this.trips = new Map();
+    this.central = new Map();
     this.fair = new Map();
     this.ranked = [];
     this.excluded = {};
@@ -121,6 +123,10 @@ export class Model {
   measureTrips() {
     this.trips = new Map(this.homes.map((home) => [home.id,
       hasPoint(home) ? this.reached.map((reached) => tripMinutes(this.network, reached, home)) : []]));
+    if (this.places.length) return;
+    this.centers ||= CENTERS.map((place) => reach(this.network, place));
+    this.central = new Map(this.homes.map((home) => [home.id,
+      hasPoint(home) ? this.centers.map((reached) => tripMinutes(this.network, reached, home)) : []]));
   }
 
   tripsOf(home) {
@@ -144,7 +150,7 @@ export class Model {
 
   context(limits = this.limits) {
     return {
-      limits, weights: this.weights, tiers: this.tiers, areas: this.areas, light: this.light, trips: this.trips,
+      limits, weights: this.weights, tiers: this.tiers, areas: this.areas, light: this.light, trips: this.trips, central: this.central,
       fair: this.fair, places: this.places,
     };
   }
