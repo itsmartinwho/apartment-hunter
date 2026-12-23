@@ -1,5 +1,10 @@
-// The visitor's own homes, kept in this browser and nowhere else: facts and wishes in local storage, photos in a small
-// database. Nothing here talks to a server.
+// The visitor's own homes, kept in this browser and nowhere else: the ones a search found and the ones added by hand.
+// Wishes and added homes are in local storage; found homes and photos in a small database. Nothing here talks to a server:
+// a search is done by the browser extension, which hands over what it read.
+
+import { askFor } from './extension.js';
+import { completer, joinSites, layOver, readCapture, searchPages, SOURCES } from './found.js';
+import { SITE, clock } from './ui/dom.js';
 
 const KEY = 'apartment-hunter-homes';
 const OPEN_LIMITS = { // Nothing is ruled out until the visitor says so.
@@ -10,12 +15,15 @@ const OPEN_LIMITS = { // Nothing is ruled out until the visitor says so.
 const load = () => {
   try {
     const kept = JSON.parse(localStorage.getItem(KEY));
-    return { homes: Array.isArray(kept?.homes) ? kept.homes : [], settings: kept?.settings || {} };
+    return { homes: Array.isArray(kept?.homes) ? kept.homes : [], settings: kept?.settings || {}, search: kept?.search || null };
   } catch {
-    return { homes: [], settings: {} };
+    return { homes: [], settings: {}, search: null };
   }
 };
-export const hasOwnHomes = () => load().homes.length > 0;
+export const hasOwnHomes = () => {
+  const { homes, search } = load();
+  return homes.length > 0 || Boolean(search);
+};
 
 // Photos ------------------------------------------------------------------------------------------------------------
 
@@ -23,21 +31,58 @@ const memory = new Map(); // key -> address the page can show; also the only cop
 let base = null;
 function database() {
   base ||= new Promise((resolve, reject) => {
-    const ask = indexedDB.open('apartment-hunter', 1);
-    ask.onupgradeneeded = () => ask.result.createObjectStore('photos');
-    ask.onsuccess = () => resolve(ask.result);
+    const ask = indexedDB.open('apartment-hunter', 2);
+    ask.onupgradeneeded = () => {
+      for (const name of ['photos', 'found']) if (!ask.result.objectStoreNames.contains(name)) ask.result.createObjectStore(name);
+    };
+    ask.onsuccess = () => {
+      ask.result.onversionchange = () => ask.result.close(); // A newer page in another tab may need to change it.
+      resolve(ask.result);
+    };
     ask.onerror = () => reject(ask.error);
   });
   return base;
 }
-const inPhotos = async (mode, work) => {
+const inStore = async (name, mode, work) => {
   const db = await database();
   return new Promise((resolve, reject) => {
-    const change = db.transaction('photos', mode);
-    const ask = work(change.objectStore('photos'));
+    const change = db.transaction(name, mode);
+    const ask = work(change.objectStore(name));
     change.oncomplete = () => resolve(ask.result);
     change.onerror = change.onabort = () => reject(change.error);
   });
+};
+const inPhotos = (mode, work) => inStore('photos', mode, work);
+
+// The homes searches found, in one piece.
+let shelf = null; // Also the only copy where the browser keeps nothing.
+const readFound = async () => (await inStore('found', 'readonly', (store) => store.get('homes')).catch(() => null)) || shelf || [];
+async function keepFound(homes) {
+  shelf = homes;
+  await inStore('found', 'readwrite', (store) => store.put(homes, 'homes')).catch(() => {});
+}
+
+// What a search says while it runs, and when it could not read a site ------------------------------------------------
+
+const minute = (ms) => {
+  const d = new Date(ms);
+  return clock(d.getHours() * 60 + d.getMinutes());
+};
+const TROUBLE = {
+  human: () => 'the human check was not answered',
+  refused: ({ until }) => `it did not let the page open. It rests until ${minute(until)}`,
+  resting: ({ until }) => `it rests until ${minute(until)}, after a human check or a refusal`,
+  closed: () => 'its page was closed before it was read',
+  empty: () => 'its page showed no homes',
+};
+const ENDS = {
+  busy: 'A search is already running in another tab', replaced: 'The extension has changed. Reload this page, then search again',
+  failed: 'The extension could not search. Reload this page, then try again',
+};
+const stampNow = () => {
+  const d = new Date();
+  const two = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`;
 };
 
 async function photoAddress(key) {
@@ -52,25 +97,105 @@ export function ownBackend() {
   let kept = load();
   const fresh = () => { kept = load(); }; // Another tab may have added a home since.
   const keep = () => localStorage.setItem(KEY, JSON.stringify(kept)); // Throws when the browser has no room.
-  const idle = async () => ({ job: null, events: [], chrome: null, source_cooldowns: {} });
+  let config = null;
+  let job = null;
+  let halt = null;
+
+  // The captured pages become homes: read, joined, completed, and laid over the ones already here.
+  async function finish(limits, captured, stats, started) {
+    const [outlines, transit, before] = await Promise.all([
+      fetch('data/neighborhoods.json').then((r) => r.json()), fetch('data/transit.json').then((r) => r.json()), readFound()]);
+    const reused = new Set();
+    const homes = [];
+    for (const [site, pages] of Object.entries(captured)) {
+      const unverified = SOURCES[site].unverified(limits, config);
+      const own = new Map();
+      for (const page of pages) {
+        const { listings, total } = readCapture(site, page);
+        for (const home of listings) {
+          if (!own.has(home.id)) own.set(home.id, { ...home, unverified_must_have: unverified });
+          if (page.reused) reused.add(home.id);
+          else reused.delete(home.id);
+        }
+        if (total !== null) stats[site].total = (stats[site].total || 0) + total;
+      }
+      stats[site].found = own.size;
+      if (!own.size && !stats[site].error) stats[site].error = TROUBLE.empty();
+      homes.push(...own.values());
+    }
+    const complete = completer({ areas: config.areas, outlines, stations: transit.stations });
+    const { homes: all, added } = layOver(before, joinSites(homes.map(complete)), stampNow(), reused);
+    await keepFound(all);
+    fresh();
+    kept.search = { started, finished: stampNow(), limits: { ...limits }, stats, first: !before.length };
+    keep();
+    return { found: homes.length, added };
+  }
 
   return {
     demo: false,
     own: true,
     async config() {
-      const config = await fetch('demo/config.json').then((r) => r.json());
+      config = await fetch('demo/config.json').then((r) => r.json());
       const limits = { ...config.limits, ...OPEN_LIMITS };
       // No neighborhood is loved or ruled out before the visitor says so.
-      return { ...config, mode: 'own', keys: {}, default_limits: limits, limits, default_tiers: {}, tiers: {}, marks: {}, places: [], last_search: null, ...kept.settings };
+      return { ...config, mode: 'own', keys: {}, default_limits: limits, limits, default_tiers: {}, tiers: {}, marks: {}, places: [], last_search: kept.search, ...kept.settings };
     },
     async listings() {
       fresh();
-      const listings = await Promise.all(kept.homes.map(async (home) => ({
+      const added = await Promise.all(kept.homes.map(async (home) => ({
         ...home, photos: (await Promise.all((home.photo_keys || []).map(photoAddress))).filter(Boolean),
       })));
-      return { listings, last_search: null };
+      return { listings: [...(kept.search ? await readFound() : []), ...added], last_search: kept.search };
     },
-    status: idle,
+    async status() {
+      return { job: job && { ...job, progress: { ...job.progress } }, events: [], chrome: null, source_cooldowns: {} };
+    },
+    async search(limits, safety) {
+      const pages = searchPages(limits, safety.page_loads_per_site, config);
+      if (!pages.length) throw new Error('Turn on StreetEasy or Zillow first');
+      const started = stampNow();
+      const captured = {};
+      const stats = {};
+      for (const { site } of pages) {
+        captured[site] ||= [];
+        stats[site] ||= { found: 0, total: null, page_loads: 0 };
+      }
+      const own = { id: `search-${Date.now()}`, kind: 'search', status: 'running', message: '', site: pages[0].site, progress: { done: 0, total: pages.length }, stats };
+      job = own;
+      halt = askFor({ pages, pause_s: safety.pause_s, human_wait_s: safety.human_wait_s }, async (message) => {
+        const { type, site } = message;
+        if (site) own.site = site;
+        if (type === 'step') {
+          own.status = message.at === 'human' ? 'waiting_for_user' : 'running';
+          own.message = message.at === 'pause' ? `Next page in ${message.seconds} s` : message.at === 'human' ? 'Waiting for you' : 'Reading its page';
+        } else if (type === 'page') {
+          captured[site].push(message);
+          if (!message.reused) stats[site].page_loads += 1;
+          own.progress.done += 1;
+        } else if (type === 'problem') {
+          stats[site].error = (TROUBLE[message.code] || (() => 'its page could not be read'))(message);
+          own.progress.done += 1;
+        } else if (type === 'end') {
+          halt = null;
+          own.message = 'Putting them on the map';
+          try {
+            const read = Object.values(captured).some((list) => list.length);
+            if (read) await finish(limits, captured, stats, started);
+            const why = ENDS[message.problem] || (read || message.problem ? null : Object.entries(stats).map(([id, { error }]) => `${SITE[id]}: ${error}`).join('. '));
+            if (why && !read) own.message = why;
+            own.status = message.problem === 'stopped' && !read ? 'cancelled' : why && !read ? 'failed' : 'done';
+          } catch (error) {
+            own.message = `The homes could not be kept (${error.message})`;
+            own.status = 'failed';
+          }
+        }
+      });
+      return { job: { ...own } };
+    },
+    async cancel() {
+      halt?.();
+    },
     async save(patch) {
       fresh();
       Object.assign(kept.settings, patch);
@@ -113,11 +238,13 @@ export function ownBackend() {
     },
     async clear() {
       fresh();
-      const before = { homes: kept.homes, settings: { ...kept.settings } };
-      kept.homes = [];
-      kept.settings = { ...kept.settings, marks: {} };
+      const before = { homes: kept.homes, settings: { ...kept.settings }, search: kept.search };
+      const found = await readFound();
+      Object.assign(kept, { homes: [], settings: { ...kept.settings, marks: {} }, search: null });
       keep();
+      await keepFound([]);
       return async () => {
+        await keepFound(found);
         Object.assign(kept, before);
         keep();
       };

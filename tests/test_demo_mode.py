@@ -2,10 +2,12 @@
 
 import contextlib
 import http.client
+import io
 import json
 import subprocess
 import sys
 import threading
+import zipfile
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
@@ -174,7 +176,7 @@ def test_export_writes_a_folder_a_plain_host_can_serve(static, tmp_path):
     folder, count, size = demo.export(out)
     written = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
     expected = {n for n in FILES if not any(x.startswith(("_", ".")) for x in n.split("/"))}
-    assert written == expected - {"data/x.py", "notes.md"} | {"demo/config.json", demo.MARKER}
+    assert written == expected - {"data/x.py", "notes.md"} | {"demo/config.json", demo.EXTENSION, demo.MARKER}
     assert folder == out and count == len(written) - 1 and size > 0
     assert (out / "index.html").read_text() == ('<meta name="hunter-token" content="">'
                                                 '<meta name="hunter-mode" content="demo">')
@@ -193,6 +195,36 @@ def test_a_link_to_the_hosted_page_has_a_title_and_a_picture(static, tmp_path):
     assert (config.STATIC / demo.PICTURE).stat().st_size < 400_000
 
 
+def unpacked(data):
+    with zipfile.ZipFile(io.BytesIO(data)) as box:
+        files = {"background.js", "bridge.js", "listen.js", "icon16.png", "icon48.png", "icon128.png", "manifest.json"}
+        assert set(box.namelist()) == files
+        return json.loads(box.read("manifest.json"))
+
+
+def test_the_extension_talks_to_its_own_page_and_the_two_listing_sites_only(tmp_path):
+    sites = ["https://*.streeteasy.com/*", "https://www.zillow.com/*"]
+    for home, pages in (("https://homes.example.com/", ["https://homes.example.com/*"]),
+                        ("http://localhost:3024/", ["http://localhost:3024/*", "http://127.0.0.1:3024/*"])):
+        data = demo.extension_zip(home)
+        manifest = unpacked(data)
+        assert data == demo.extension_zip(home)
+        assert manifest["host_permissions"] == sites + pages and manifest["homepage_url"] == home
+        assert [script["matches"] for script in manifest["content_scripts"]] == [pages]
+        assert manifest["permissions"] == ["scripting", "storage", "webRequest"]
+    with serving(None, "") as port:
+        status, headers, data = request(port, "/" + demo.EXTENSION)
+        assert status == 200 and headers["Content-Type"] == "application/zip"
+        assert unpacked(data)["homepage_url"] == f"http://localhost:{port}/"
+    with pytest.raises(ValueError, match="host name"):
+        demo.export(tmp_path / "a", "https://homes.example.com/")
+
+
+def test_the_published_page_offers_the_file_that_is_there():
+    script = (config.STATIC / "js" / "extension.js").read_text()
+    assert f"FILE = '{demo.EXTENSION}'" in script
+
+
 def test_the_web_host_builds_the_export_with_the_standard_library_only(tmp_path):
     settings = json.loads((ROOT / "vercel.json").read_text())
     assert settings["framework"] is None and settings["installCommand"] == ""  # Not a Python web app.
@@ -205,6 +237,7 @@ def test_the_web_host_builds_the_export_with_the_standard_library_only(tmp_path)
     page = (out / "index.html").read_text()
     assert 'content="demo"' in page and "https://homes.example.com/demo/share.jpg" in page
     assert (out / "demo" / "share.jpg").is_file() and (out / "js" / "backend-own.js").is_file()
+    assert unpacked((out / demo.EXTENSION).read_bytes())["homepage_url"] == "https://homes.example.com/"
 
 
 def test_export_refuses_a_folder_it_did_not_write(static, tmp_path):

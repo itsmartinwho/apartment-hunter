@@ -1,20 +1,25 @@
 # Apartment Hunter
 
-Out of hundreds of New York rentals, the five to go and see this week, and why those.
+StreetEasy and Zillow in one search, with the best apartments for you first, and why.
 
-![Five homes to see on a sunlit model of New York, each with its rent, its reasons and what it gives up](docs/screenshot.png)
+![Your top 5 on a sunlit model of New York, each with its rent, its good sides and its weak ones](docs/screenshot.png)
 
-**[Open it in your browser](https://apartment-hunter-iota.vercel.app)**. It starts with invented homes, as in this picture.
+**[Open it in your browser](https://apartment-hunter-iota.vercel.app)**
 
-## Add the homes you are looking at
+## Find your homes
 
-On the website, press **Add your own**. Copy a listing's page, its link or just its address, and paste it. The page reads the address, rent, size and dates from the text. Check them, add photos if you like, and the home takes its place in the ranking, with its sunlight, its trips and its spot on the map.
+1. Open the website on a computer, press **Add to Chrome** and follow the three pictures. Edge, Brave and Arc work too.
+2. Say your rent and bedrooms, and press **Search**.
 
-Your homes stay in your browser. Nothing you paste is sent anywhere, and the page never opens the link.
+The extension opens one search page of each site in a tab, reads the homes that page was sent, closes it and comes back. Hundreds of homes are then ranked at once, with their sunlight, trips and fair rent. If a site asks whether you are human, you answer it in that tab and the search goes on.
 
-## Search hundreds at once
+Your homes stay in your browser. There is no account and no server behind the page. The extension runs only when you press Search, and it can read only the two listing sites and the website itself.
 
-The website cannot search listing sites. The tool on your computer can. To look around first:
+In Safari, in Firefox and on a phone you can look at the example, or add apartments yourself: paste a listing's page, its link or its address.
+
+## Run it on your computer instead
+
+The same page also runs with a tool on your own computer. It adds photo checks, a deeper look at one listing, and searching in your own words. To look around first:
 
 ```bash
 uv sync
@@ -40,14 +45,14 @@ Searching, ranking, sunlight, trips, fair rent and the visiting plan need **no k
 
 ## What you can do
 
-- **Five to see.** The five best homes, one per building, each with what is good about it and what it gives up. Keep one and it joins your plan. Pass on one and the next takes its place.
+- **Top 5.** The five best homes, one per building, each with its good sides and its weak ones. Save one and it joins your visits. Pass on one and the next takes its place.
 - **What matters.** Five sliders: cost, location, light, space, move-in ready. Open one for its parts. Everything ranks again at once, without loading a page. Or pick a preset.
-- **If you stretch.** How many more homes one relaxed limit would bring, such as $500 more or studios too.
+- **Widen search.** How many more homes one relaxed limit would bring, such as $500 more or studios too.
 - **Real sunlight.** The city is drawn from its real building footprints and heights. Each home shows its hours of direct sun for every month, with the shadows of the buildings around it, and what the window sees. When a listing does not say which way the home faces, you see the range, and you can choose the side.
 - **Trips.** Door to door by subway to up to three places you go to, with the route on the map. Addresses are looked up on your computer and sent nowhere.
 - **Fair rent.** The rent beside similar homes found in the same searches, the rent with free months counted in, and the cash to move in.
 - **New and cheaper.** What appeared, and what changed its rent, since the last search.
-- **Plan.** An order for the visits with subway times, and the hours when the sun comes in. Copy it, or save it to your calendar.
+- **Visits.** An order for the visits with subway times, and the hours when the sun comes in. Copy it, or save it to your calendar.
 - **Limits.** Rent, bedrooms, bathrooms, size, dates, walk to the subway, trip time, must-haves, sites, and a map where you paint the neighborhoods you love, like or rule out.
 - **In your own words.** "Chelsea or West Village, under $6,500, light matters most." You see each change before it is made, and you can undo it.
 - **All homes, side by side.** The whole list in tiers, and up to three homes compared line by line.
@@ -55,7 +60,7 @@ Searching, ranking, sunlight, trips, fair rent and the visiting plan need **no k
 
 ## Safety rules
 
-StreetEasy and Zillow check for bots. In a Chrome tab under automation, the first page load passes and later loads can show a "Press & Hold" human check. The tool follows these rules:
+StreetEasy and Zillow check for bots. In a Chrome tab under automation, the first page load passes and later loads can show a "Press & Hold" human check. The tool and the browser extension follow the same rules:
 
 - It never solves or hides from a human check. When one appears, it brings that tab to the front and waits up to 5 minutes for you. If you do not complete it, the tool skips that site and keeps the other results.
 - It sends no requests of its own to StreetEasy or Zillow. It reads the data that a normal page load already contains, plus the responses to the page's own requests.
@@ -112,10 +117,10 @@ The gentler-search settings (pages per site, pauses, the wait at a human check) 
 ## The website
 
 ```bash
-uv run hunt --export-demo site
+uv run hunt --export-demo site --site homes.example.com
 ```
 
-This writes the website as static files that any web host can serve. It holds only invented homes and open data. Vercel builds the same files after each push, as [vercel.json](vercel.json) says. To host your own, import a fork of this repo in Vercel: it needs no settings and no keys.
+This writes the website as static files that any web host can serve, with its browser extension as a zip file. `--site` is the host name the website will have: the extension talks to that page and no other. The files hold only invented homes and open data. Vercel builds the same files after each push, as [vercel.json](vercel.json) says. To host your own, import a fork of this repo in Vercel: it needs no settings and no keys.
 
 ## Development
 
@@ -128,9 +133,10 @@ uv run ruff check .
 uv run pytest
 node --check apartment_hunter/static/app.js
 uv run python scripts/browser_check.py
+node scripts/extension_check.mjs
 ```
 
-`uv run pytest` also runs the page's own tests (`node --test tests/js/*.test.mjs`) when Node.js is installed. Tests are offline. `scripts/browser_check.py` checks the Chrome capture and the human-check wait against local pages only. `scripts/fake_sites_server.py` runs the real server with a fake Chrome on port 8778, so you can try a whole search and the human-check banner without contacting listing sites or paid models.
+`uv run pytest` also runs the page's own tests (`node --test tests/js/*.test.mjs`) when Node.js is installed. Tests are offline. `scripts/browser_check.py` checks the Chrome capture and the human-check wait against local pages only. `scripts/extension_check.mjs` takes the website and its extension through whole searches in a real Chrome, against pretend listing sites on this computer. `scripts/fake_sites_server.py` runs the real server with a fake Chrome on port 8778, so you can try a whole search and the human-check banner without contacting listing sites or paid models.
 
 | File | Job |
 | --- | --- |
@@ -148,6 +154,8 @@ uv run python scripts/browser_check.py
 | [static/js/](apartment_hunter/static/js) | Ranking, reasons, sun, trips, fair rent, plan, the drawn city |
 | [static/js/paste.js](apartment_hunter/static/js/paste.js) | Reading a pasted listing |
 | [static/js/backend-own.js](apartment_hunter/static/js/backend-own.js) | A visitor's own homes, kept in the browser |
+| [extension/](apartment_hunter/extension) | The browser extension: opens the search pages, reads them, keeps the pauses |
+| [static/js/sources/](apartment_hunter/static/js/sources), [found.js](apartment_hunter/static/js/found.js) | The readers for both sites and the joining of homes, as in Python; a test compares the two |
 | [static/js/ui/](apartment_hunter/static/js/ui) | The page |
 
 | Script | Rebuilds |

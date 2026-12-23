@@ -1,10 +1,11 @@
 // The top line: what is being looked for, the three views, and the search.
 
+import { canInstall, hasExtension } from '../extension.js';
 import { isNum } from '../geo.js';
 import { AMENITY_LABELS } from '../rank.js';
 import { bedsWord, count, day, h, icon, money, stamp } from './dom.js';
 
-const VIEWS = [['five', 'Five to see'], ['all', 'All'], ['plan', 'Plan']];
+const VIEWS = [['five', 'Top 5'], ['all', 'All'], ['plan', 'Visits']];
 
 // The limits as a renter would say them.
 export function limitsWords(model) {
@@ -28,19 +29,21 @@ export function mountHeader(page, root) {
   const tabs = h('nav', { class: 'tabs', 'aria-label': 'Views' }, VIEWS.map(([id, label]) => h('button', {
     type: 'button', class: 'tab', 'data-view': id, onclick: () => page.show(id),
   }, h('span', null, label), h('span', { class: 'tab-count' }))));
-  const search = page.own ? h('button', { type: 'button', class: 'button is-main search', onclick: () => page.openAdd() }, icon('plus'), h('span', null, 'Add a home'))
-    : h('button', { type: 'button', class: 'button is-main search', onclick: () => page.search?.() }, icon('search'), h('span', null, 'Search'));
+  const byHand = page.own && !hasExtension() && canInstall() !== 'yes'; // This browser cannot search.
+  const forReal = page.demo && page.only; // The example is there to be left: its one button goes to real homes.
+  const search = byHand ? h('button', { type: 'button', class: 'button is-main search', onclick: () => page.openAdd() }, icon('plus'), h('span', null, 'Add a home'))
+    : h('button', { type: 'button', class: 'button is-main search', onclick: () => page.search?.() }, icon('search'), h('span', null, forReal ? 'Search real homes' : 'Search'));
 
   page.jobSlot = h('div', { class: 'job', role: 'status', hidden: true }); // Work under way takes the button's place.
 
   root.append(...[
     h('div', { class: 'brand' }, h('img', { src: 'icon.svg', alt: '', width: 32, height: 32 }), h('h1', null, 'Apartment Hunter')),
-    page.own ? h('div', { class: 'demo-chip is-own' }, 'Your homes', h('a', { href: './?demo' }, 'See invented ones')) : null,
-    page.demo ? h('div', { class: 'demo-chip' }, 'Invented homes', page.only
-      ? h('a', { href: './?mine', class: 'is-go' }, icon('plus', 16), 'Add your own')
+    page.demo ? h('div', { class: 'demo-chip' }, 'Example homes', page.only
+      ? h('button', { type: 'button', class: 'is-go', onclick: () => page.search() }, icon('search', 16), 'Search real ones')
       : h('a', { href: './' }, 'Use real ones')) : null,
     wish, tabs,
     h('div', { class: 'top-end' }, page.jobSlot, search,
+      page.own && !byHand ? h('button', { type: 'button', class: 'icon-button add-one', 'aria-label': 'Add one yourself', 'data-tip': 'Add one yourself', onclick: () => page.openAdd() }, icon('plus')) : null,
       h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Settings', 'data-tip': 'Settings', onclick: () => page.openSettings?.() }, icon('settings')))].filter(Boolean));
 
   // Only the limits that fit are named; the rest are one click away.
@@ -52,7 +55,9 @@ export function mountHeader(page, root) {
       word.hidden = true;
     }
   }
-  new ResizeObserver(fitWords).observe(root);
+  const sizes = new ResizeObserver(fitWords);
+  sizes.observe(root);
+  sizes.observe(tabs); // They come in after the first screen.
 
   function paint() {
     wish.replaceChildren(h('span', { class: 'wish-words' }, limitsWords(model).map((word) => h('span', { class: 'wish-word' }, word))), icon('down', 18));
@@ -62,10 +67,10 @@ export function mountHeader(page, root) {
       tab.setAttribute('aria-current', String(tab.dataset.view === model.view));
       tab.lastChild.textContent = counts[tab.dataset.view];
     }
-    if (page.own) return;
+    if (byHand || forReal) return;
     const finished = model.lastSearch?.finished || model.lastSearch?.started;
     const wider = model.needsSearch();
-    search.dataset.tip = finished ? `Last searched ${stamp(finished)}${wider ? '|You now look wider than that search did' : ''}` : 'Opens one page of each site in your Chrome';
+    search.dataset.tip = finished ? `Last searched ${stamp(finished)}${wider ? '|You now look wider than that search did' : ''}` : 'Opens one page of each site, reads it and comes back';
     search.lastChild.textContent = wider ? 'Search again' : 'Search';
     search.classList.toggle('is-due', wider);
   }

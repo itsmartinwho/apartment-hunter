@@ -1,6 +1,7 @@
 // Settings: how gently the tool treats the listing sites, the keys it has, what the last search did, and credits.
 
 import { SITE, clock, count, h, icon, info, isText, plural, stamp } from './dom.js';
+import { hasExtension } from '../extension.js';
 import { REPO } from './add.js';
 import { layer, toast } from './layers.js';
 
@@ -12,6 +13,7 @@ const GENTLE = [
   ['human_wait_s', 'Wait for you at a human check', 30, 900, 'seconds', null],
   ['inspect_top_n', 'Homes to check photos for', 1, 60, '', null],
 ];
+const IN_THE_BROWSER = ['page_loads_per_site', 'pause_s', 'human_wait_s']; // What the extension does.
 
 export function mountSettings(page) {
   const { model } = page;
@@ -34,9 +36,9 @@ export function mountSettings(page) {
               await model.reload();
             });
           } }, icon('remove'), 'Remove them all'),
-          h('a', { class: 'button', href: './?demo' }, icon('eye'), 'See invented homes'))) : null,
-        page.own ? null : h('section', { class: 'setting' }, h('h3', null, icon('refresh'), 'Going easy on the sites', info('The same search is not loaded twice within 10 minutes.|After a human check or a refusal, a site rests for at least 15 minutes.|Nothing is retried by itself.')),
-          GENTLE.map(([key, label, low, high, unit, tip]) => {
+          h('a', { class: 'button', href: './?demo' }, icon('eye'), 'See an example'))) : null,
+        page.own && !hasExtension() ? null : h('section', { class: 'setting' }, h('h3', null, icon('refresh'), 'Going easy on the sites', info('The same search is not loaded twice within 10 minutes.|After a human check or a refusal, a site rests for at least 15 minutes.|Nothing is retried by itself.')),
+          GENTLE.filter(([key]) => !page.own || IN_THE_BROWSER.includes(key)).map(([key, label, low, high, unit, tip]) => {
             const input = h('input', { type: 'number', class: 'number', min: low, max: high, value: model.safety[key], onchange: () => {
               const value = Math.min(high, Math.max(low, Math.round(+input.value || low)));
               input.value = value;
@@ -47,13 +49,20 @@ export function mountSettings(page) {
           })),
         run ? h('section', { class: 'setting' }, h('h3', null, icon('search'), `Last search, ${stamp(run.finished || run.started)}`),
           h('table', { class: 'runs' }, Object.entries(run.stats || {}).filter(([site]) => SITE[site]).map(([site, s]) => h('tr', null, h('th', null, SITE[site]), h('td', null, `${count(s.found) || 0} homes${s.total > s.found ? ` of ${count(s.total)}` : ''}`), h('td', null, plural(s.page_loads || 0, 'page')), h('td', { class: 'flag' }, s.error || ''))))) : null,
-        model.events?.length ? h('details', { class: 'setting' }, h('summary', null, 'What the tool did'), h('ol', { class: 'log' }, [...model.events].reverse().map((e) => h('li', { class: e.level === 'error' ? 'is-error' : null }, h('span', null, time(e.t || e.time)), e.message)))) : null,
-        page.only ? h('section', { class: 'setting' }, h('h3', null, icon('search'), 'Search hundreds of homes at once'), h('a', { class: 'button', href: REPO }, icon('link'), 'Get the free tool')) : null,
-        page.demo ? h('section', { class: 'setting' }, h('h3', null, icon('undo'), 'Invented homes'), h('button', { type: 'button', class: 'button', onclick: () => model.backend.startOver() }, 'Start the tour again')) : null,
+        model.events?.length ? h('details', { class: 'setting' }, h('summary', null, 'Activity'), h('ol', { class: 'log' }, [...model.events].reverse().map((e) => h('li', { class: e.level === 'error' ? 'is-error' : null }, h('span', null, time(e.t || e.time)), e.message)))) : null,
+        page.own && !hasExtension() ? h('section', { class: 'setting' }, h('h3', null, icon('search'), 'StreetEasy and Zillow'), h('button', { type: 'button', class: 'button', onclick: (event) => {
+          event.currentTarget.closest('dialog').close();
+          page.offer();
+        } }, icon('search'), 'Search them')) : null,
+        page.demo ? h('section', { class: 'setting' }, h('h3', null, icon('undo'), 'Example homes'), h('div', { class: 'choices' }, h('button', { type: 'button', class: 'button', onclick: () => model.backend.startOver() }, 'Start over'),
+          page.searchExample ? h('button', { type: 'button', class: 'button', onclick: (event) => {
+            event.currentTarget.closest('dialog').close();
+            page.searchExample();
+          } }, 'Try a search') : null)) : null,
         h('details', { class: 'setting' }, h('summary', null, 'Sources and credits'), h('ul', { class: 'credits' },
           h('li', null, 'Buildings, heights and lots: NYC Open Data and NYC Planning'), h('li', null, 'Subway: Metropolitan Transportation Authority'),
           h('li', null, 'Streets, parks and shoreline: © ', h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, 'OpenStreetMap'), ' contributors'),
-          h('li', null, 'Letters: Jost and Atkinson Hyperlegible Next'),
+          h('li', null, 'Letters: Jost and Atkinson Hyperlegible Next'), h('li', null, 'Code: ', h('a', { href: REPO, target: '_blank', rel: 'noopener' }, 'GitHub')),
           page.demo || page.own ? null : [['Photo model', settings.vision_model], ['Judging model', settings.typesafe_model], ['Words model', settings.text_model], ['Chrome', settings.chrome_mode === 'dedicated' ? 'its own profile' : 'yours']].filter(([, v]) => isText(v)).map(([k, v]) => h('li', null, `${k}: ${v}`)),
           page.demo ? h('li', { class: 'photo-credits' }) : null)));
       if (page.demo) {

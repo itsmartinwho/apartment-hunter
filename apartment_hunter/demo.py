@@ -5,9 +5,11 @@ import os
 import re
 import shutil
 import sys
+import zipfile
 from html import escape
+from io import BytesIO
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 from . import areas, subway
 from .config import STATIC
@@ -26,13 +28,17 @@ from .criteria import (
 UI_BOROUGHS = ("Manhattan", "Brooklyn")
 TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
          ".gz": "application/gzip", ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2",
-         ".svg": "image/svg+xml", ".txt": "text/plain"}
+         ".svg": "image/svg+xml", ".txt": "text/plain", ".zip": "application/zip"}
 TOP_FILES = ("index.html", "app.js", "style.css", "icon.svg")
 FOLDERS = {"js": (".js",), "data": (".json", ".gz"), "demo": (".json", ".webp", ".jpg"), "fonts": (".woff2", ".txt")}
-TITLE = "Apartment Hunter: the five homes to see"
-ABOUT = "Add the New York rentals you are looking at and see which to visit first, by sun, trips and rent."
-PICTURE = "demo/share.jpg"  # 1200 by 630, invented homes.
+TITLE = "Find your New York apartment"
+ABOUT = "StreetEasy and Zillow in one search, best first."
+PICTURE = "demo/share.jpg"  # 1200 by 630, example homes.
 CONFIG = "demo/config.json"  # Generated, never read from disk.
+EXTENSION = "apartment-hunter-extension.zip"  # Generated: the browser extension that brings the homes in.
+EXTENSION_FILES = Path(__file__).parent / "extension"
+LOCAL = "http://localhost:8777/"
+HOST_NAME = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+")
 MARKER = ".apartment-hunter-demo"  # Marks a folder as an export and lists the files the export wrote there.
 # Fixed, not from the environment: the demo must say nothing about this computer. A test keeps the model names
 # equal to the defaults in config.py.
@@ -60,10 +66,11 @@ def page_config(*, mode, keys, weights, limits, safety, tiers, marks, places, la
         "places": places,
         "default_tiers": dict(areas.DEFAULT_TIERS),
         "default_limits": default_limits(),
-        "areas": [{"id": a.id, "name": a.name, "level": a.level, "parent_id": a.parent_id, "borough": a.borough}
+        "areas": [{"id": a.id, "name": a.name, "short": a.short, "level": a.level, "parent_id": a.parent_id,
+                   "borough": a.borough, "box": [round(v, 5) for v in a.box] if a.box else None}
                   for a in sorted(table.values(), key=lambda a: (a.borough, a.level, a.name))
                   if a.borough in UI_BOROUGHS],
-        "amenities": [{"id": k, "label": v["label"]} for k, v in AMENITIES.items()],
+        "amenities": [{"id": k, **v} for k, v in AMENITIES.items()],  # With each site's own code for it.
         "presets": PRESETS,
         "stations": list(stations.values()),
         "last_search": last_search,
@@ -84,7 +91,7 @@ def allowed(parts):
     if not parts or any(not p or p.startswith((".", "_")) or "\\" in p or "\0" in p for p in parts):
         return False
     if len(parts) == 1:
-        return parts[0] in TOP_FILES
+        return parts[0] in TOP_FILES or parts[0] == EXTENSION
     return Path(parts[-1]).suffix in FOLDERS.get(parts[0], ())
 
 
@@ -108,11 +115,30 @@ def fill(html, token, mode):
     return html.replace("__TOKEN__", token).replace("__MODE__", mode)
 
 
+def extension_zip(home):
+    """The browser extension, able to talk to the page at `home` and no other. The same input gives the same bytes."""
+    manifest = json.loads((EXTENSION_FILES / "manifest.json").read_text(encoding="utf-8"))
+    live, url = manifest["content_scripts"][0]["matches"][0], urlsplit(home)
+    names = ("localhost", "127.0.0.1") if url.hostname in ("localhost", "127.0.0.1") else (url.hostname,)
+    port = f":{url.port}" if url.port else ""
+    pages = [f"{url.scheme}://{name}{port}/*" for name in names]
+    manifest["homepage_url"] = f"{url.scheme}://{url.netloc}/"
+    manifest["content_scripts"][0]["matches"] = pages
+    manifest["host_permissions"] = [x for x in manifest["host_permissions"] if x != live] + pages
+    out = BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as box:
+        for file in sorted(EXTENSION_FILES.iterdir()):
+            if file.suffix in (".js", ".json", ".png") and not file.name.startswith("."):
+                data = json.dumps(manifest, indent=2).encode() if file.name == "manifest.json" else file.read_bytes()
+                box.writestr(zipfile.ZipInfo(file.name, (2026, 1, 1, 0, 0, 0)), data, zipfile.ZIP_DEFLATED)
+    return out.getvalue()
+
+
 def share_tags(site=None):
     """What a link to the hosted page shows in a chat or a post. The picture needs the site's own host name."""
     tags = [("name", "description", ABOUT), ("property", "og:type", "website"), ("property", "og:title", TITLE),
             ("property", "og:description", ABOUT)]
-    if site and re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", site):
+    if site and HOST_NAME.fullmatch(site):
         tags += [("property", "og:url", f"https://{site}/"), ("property", "og:image", f"https://{site}/{PICTURE}"),
                  ("property", "og:image:width", "1200"), ("property", "og:image:height", "630"),
                  ("property", "og:image:alt", "Five numbered homes on a sunlit model of New York, beside their rents"),
@@ -136,7 +162,8 @@ def _inside(folder, name):
 
 
 def export(folder, site=None):
-    """Write the demo as static files. Returns (folder, file count, bytes). `site`: the host name it will have.
+    """Write the website as static files. Returns (folder, file count, bytes). `site`: the host name it will have,
+    which its extension needs. Without one the extension works only with the page at LOCAL.
 
     Only an empty folder or an earlier export is accepted, and only files an earlier export wrote are removed.
     """
@@ -145,7 +172,9 @@ def export(folder, site=None):
     if folder.exists() and (not folder.is_dir() or (any(folder.iterdir()) and not marker.is_file())):
         raise ValueError(f"{folder} exists and is not an earlier demo export. Choose a new or empty folder.")
     sources = dict(page_files())
-    names = [*sources, CONFIG]
+    names = [*sources, CONFIG, EXTENSION]
+    if site and not HOST_NAME.fullmatch(site):
+        raise ValueError(f"{site} is not a host name like homes.example.com")
     old = marker.read_text().splitlines() if marker.is_file() else []
     folder.mkdir(parents=True, exist_ok=True)
     for name in set(old) - set(names):
@@ -159,6 +188,8 @@ def export(folder, site=None):
         target.parent.mkdir(parents=True, exist_ok=True)
         if name == CONFIG:
             target.write_text(json.dumps(demo_config()), encoding="utf-8")
+        elif name == EXTENSION:
+            target.write_bytes(extension_zip(f"https://{site}/" if site else LOCAL))
         elif name == "index.html":
             html = fill(sources[name].read_text(encoding="utf-8"), "", "demo")
             target.write_text(html.replace("</head>", share_tags(site) + "</head>", 1), encoding="utf-8")

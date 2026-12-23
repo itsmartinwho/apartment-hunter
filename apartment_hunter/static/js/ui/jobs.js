@@ -31,7 +31,7 @@ export function mountJobs(page, root) {
     if (!human.hidden) {
       const site = SITE[job.site] || 'The site';
       const wait = Math.round((model.safety.human_wait_s || 300) / 60);
-      human.replaceChildren(icon('eye', 34), h('div', null, h('b', null, `${site} wants to know you are human`), h('span', null, 'Answer it in the Chrome window that just came forward. The rest goes on by itself.')),
+      human.replaceChildren(icon('eye', 34), h('div', null, h('b', null, `${site} wants to know you are human`), h('span', null, page.own ? 'Answer it in the tab that just came forward. The rest goes on by itself.' : 'Answer it in the Chrome window that just came forward. The rest goes on by itself.')),
         h('span', { class: 'human-wait' }, job.kind === 'deep' ? `Stops after ${wait} min` : `Goes on without ${site} after ${wait} min`));
     }
   }
@@ -66,7 +66,7 @@ export function mountJobs(page, root) {
     const fresh = model.ranked.filter((home) => !known.has(home.id)).length;
     const cheaper = model.ranked.filter((home) => model.news(home).drop?.date >= (model.lastSearch?.started || '')).length;
     const into = model.five.filter((home) => !before.has(home.id)).length;
-    const words = [known.size ? `${fresh} new` : `${plural(model.ranked.length, 'home')} fit`, cheaper && known.size ? `${cheaper} cheaper` : null, into && known.size ? `${into} of them in your five` : null].filter(Boolean).join(', ');
+    const words = [known.size ? `${fresh} new` : `${plural(model.ranked.length, 'home')} fit`, cheaper && known.size ? `${cheaper} cheaper` : null, into && known.size ? `${into} of them in your top 5` : null].filter(Boolean).join(', ');
     toast(problems.length ? `${words}. ${problems.join('. ')}` : words, null, { warn: problems.length > 0, stay: 12000 });
     page.show('five');
     return undefined;

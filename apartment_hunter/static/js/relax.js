@@ -113,7 +113,8 @@ export function widerThanLastSearch(limits, lastSearchLimits, areas) {
   const last = lastSearchLimits;
   if (!last) return false;
   const more = (a, b) => isNum(a) && isNum(b) && a > b;
-  if (more(limits.price_max, last.price_max) || more(last.price_min, limits.price_min)) return true;
+  if (limits.no_budget ? !last.no_budget : !last.no_budget && more(limits.price_max, last.price_max)) return true;
+  if (more(last.price_min, limits.price_min)) return true;
   if (more(last.beds_min, limits.beds_min) || more(limits.beds_max, last.beds_max)) return true;
   if (more(last.sqft_min, limits.sqft_min) || more(last.baths_min, limits.baths_min)) return true;
   if (limits.move_in_by && last.move_in_by && limits.move_in_by > last.move_in_by) return true;

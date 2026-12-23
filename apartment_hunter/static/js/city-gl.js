@@ -20,7 +20,13 @@ uniform vec3 uSunColor;
 uniform vec3 uSkyColor;     // Light that reaches the shade.
 uniform vec3 uHaze;
 uniform vec2 uHazeRange;
+#ifdef PLAIN_DEPTH           // Some phones cannot compare with a stored depth, so the shader does it.
+uniform highp sampler2D uShadow;
+float reached(vec3 at) { return step(at.z, texture(uShadow, at.xy).r); }
+#else
 uniform highp sampler2DShadow uShadow;
+float reached(vec3 at) { return texture(uShadow, at); }
+#endif
 uniform mat4 uShadowMatrix;
 uniform float uShadowTexel; // Metres.
 uniform float uShadowSize;
@@ -38,10 +44,10 @@ float sunlight(vec3 p, vec3 n) {
   vec4 s = uShadowMatrix * vec4(q, 1.0);
   vec3 c = s.xyz * 0.5 + 0.5;
   if (c.x <= 0.0 || c.y <= 0.0 || c.x >= 1.0 || c.y >= 1.0) return 1.0;
-  float step = 1.0 / uShadowSize;
+  float texel = 1.0 / uShadowSize;
   float lit = 0.0;
   for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++)
-    lit += texture(uShadow, vec3(c.xy + vec2(float(i), float(j)) * step * 1.1, c.z));
+    lit += reached(vec3(c.xy + vec2(float(i), float(j)) * texel * 1.1, c.z));
   return lit / 9.0;
 }
 
@@ -265,6 +271,13 @@ in vec3 vPoint;
 out vec4 oColor;
 void main() { oColor = vec4(vPoint.z / 300.0, 0.0, 0.0, 1.0); }`;
 
+const COMPARE_VERTEX = `${SHARED}
+void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 - 1.0, 0.0, 1.0); }`;
+const COMPARE_FRAGMENT = `${SHARED}
+uniform highp sampler2DShadow uShadow;
+out vec4 oColor;
+void main() { oColor = vec4(texture(uShadow, vec3(0.5, 0.5, 0.5))); }`;
+
 export class CityGL {
   constructor(canvas, { shadowSize = 4096, ratio = 1 } = {}) {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -273,6 +286,8 @@ export class CityGL {
     this.canvas = canvas;
     this.ratio = ratio;
     this.shadowSize = Math.min(shadowSize, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+    this.shadow = this.shadowTarget();
+    this.plainDepth = !this.comparesDepth();
     this.programs = {
       wall: this.program(WALL_VERTEX, WALL_FRAGMENT), roof: this.program(ROOF_VERTEX, ROOF_FRAGMENT),
       flat: this.program(FLAT_VERTEX, FLAT_FRAGMENT), street: this.program(STREET_VERTEX, FLAT_FRAGMENT),
@@ -280,7 +295,6 @@ export class CityGL {
       wallDepth: this.program(WALL_VERTEX, DEPTH_FRAGMENT), roofDepth: this.program(ROOF_VERTEX, DEPTH_FRAGMENT),
       roofHeight: this.program(ROOF_VERTEX, HEIGHT_FRAGMENT),
     };
-    this.shadow = this.shadowTarget();
     this.shadowRegion = null;
     this.mesh = null;
   }
@@ -290,7 +304,7 @@ export class CityGL {
     const program = gl.createProgram();
     for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
       const shader = gl.createShader(type);
-      gl.shaderSource(shader, source);
+      gl.shaderSource(shader, this.plainDepth ? source.replace(SHARED, `${SHARED}#define PLAIN_DEPTH\n`) : source);
       gl.compileShader(shader);
       if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) {
         throw new Error(gl.getShaderInfoLog(shader));
@@ -306,6 +320,30 @@ export class CityGL {
       at[name] = gl.getUniformLocation(program, name);
     }
     return { program, at };
+  }
+
+  // Asks whether a point halfway is nearer than an empty depth picture. If the answer is no, the pictures are made plain.
+  comparesDepth() {
+    const { gl, shadow } = this;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, shadow.frame);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, 1, 1);
+    gl.disable(gl.DEPTH_TEST);
+    const { program, at } = this.program(COMPARE_VERTEX, COMPARE_FRAGMENT);
+    gl.useProgram(program);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, shadow.texture);
+    gl.uniform1i(at.uShadow, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const pixel = new Uint8Array(4);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    gl.deleteProgram(program);
+    if (pixel[0] > 128 || gl.isContextLost()) return true;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.NONE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    return false;
   }
 
   shadowTarget() {

@@ -30,7 +30,7 @@ export function mountDial(page, root) {
   const time = h('button', { type: 'button', class: 'dial-time', 'aria-expanded': 'false', onclick: () => { // Folded away on a small screen.
     time.setAttribute('aria-expanded', String(box.classList.toggle('is-open')));
   } });
-  const play = h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Let the day pass', 'data-tip': 'Let the day pass' }, icon('play', 18));
+  const play = h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Play the day', 'data-tip': 'Play the day' }, icon('play', 18));
   const buttons = seasons.map((season) => h('button', { type: 'button', class: 'season', onclick: () => { stop(); set({ month: season.month, day: season.day }); } }, season.label));
 
   const box = h('section', { class: 'dial panel', 'aria-label': 'Sun and shadows' },
@@ -44,11 +44,11 @@ export function mountDial(page, root) {
   } }, icon('train'));
   const needle = s('g', { class: 'needle' }, s('path', { d: 'M14 0 18.5 6h-9z', fill: 'currentColor' }));
   const compass = s('svg', { viewBox: '0 0 28 28', width: 28, height: 28, class: 'icon', 'aria-hidden': 'true' }, needle, s('text', { x: 14, y: 18.8, 'text-anchor': 'middle', class: 'north' }, 'N'));
-  const turn = h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Turn the city', 'data-tip': 'Turn the city|The needle points north', onclick: () => city.turnBy(90) }, compass);
+  const turn = h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Rotate', 'data-tip': 'Rotate|The needle points north', onclick: () => city.turnBy(90) }, compass);
   root.append(h('div', { class: 'map-tools' },
-    h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Closer', 'data-tip': 'Closer', 'data-zoom': 1, onclick: () => city.zoomBy(0.6) }, icon('plus')),
-    h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Further', 'data-tip': 'Further', 'data-zoom': 1, onclick: () => city.zoomBy(1.7) }, icon('minus')),
-    h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Show all', 'data-tip': 'Show all of them', onclick: () => (page.model.open ? page.openHome(page.model.open) : page.frame({ ms: 900 })) }, icon('frame')),
+    h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Zoom in', 'data-tip': 'Zoom in', 'data-zoom': 1, onclick: () => city.zoomBy(0.6) }, icon('plus')),
+    h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Zoom out', 'data-tip': 'Zoom out', 'data-zoom': 1, onclick: () => city.zoomBy(1.7) }, icon('minus')),
+    h('button', { type: 'button', class: 'icon-button', 'aria-label': 'Show all', 'data-tip': 'Show all', onclick: () => (page.model.open ? page.openHome(page.model.open) : page.frame({ ms: 900 })) }, icon('frame')),
     turn, stations));
   let turned = null;
   city.onMove = () => {

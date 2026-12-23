@@ -17,7 +17,7 @@ function nextSaturday() {
 export function mountPlan(page, root) {
   const { model } = page;
   const ask = { date: nextSaturday(), start: 600, visit: 25, from: '' };
-  const panel = h('section', { class: 'side plan-side panel', 'aria-label': 'Visiting plan' });
+  const panel = h('section', { class: 'side plan-side panel', 'aria-label': 'Your visits' });
   root.append(panel);
 
   const trips = new Map(); // The same pair is asked many times while the order is worked out.
@@ -84,7 +84,7 @@ export function mountPlan(page, root) {
     };
     const last = plan.stops[plan.stops.length - 1];
     panel.replaceChildren(
-      h('div', { class: 'side-head' }, h('h2', null, kept ? `Your ${plural(plan.stops.length, 'visit')}` : 'A day for your five'), h('p', { class: 'plan-sum' }, `${clock(plan.stops[0].arrive)} to ${clock(last.leave)}, ${Math.round(plan.travelMinutes)} min on the way`,
+      h('div', { class: 'side-head' }, h('h2', null, kept ? `Your ${plural(plan.stops.length, 'visit')}` : plan.stops.length > 1 ? `Your top ${plan.stops.length} in a day` : 'Your visit'), h('p', { class: 'plan-sum' }, `${clock(plan.stops[0].arrive)} to ${clock(last.leave)}, ${Math.round(plan.travelMinutes)} min on the way`,
         info('The shortest round by subway and on foot. When two are close, the one that shows more homes in their sun wins.|Times are typical, so agree on each visit with the agent.'))),
       h('div', { class: 'plan-asks' },
         h('label', null, 'Day', h('input', { type: 'date', class: 'date', value: ask.date, min: isoDay(new Date()), onchange: (event) => event.target.value && again({ date: event.target.value }) })),

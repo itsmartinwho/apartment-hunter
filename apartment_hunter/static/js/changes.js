@@ -13,3 +13,18 @@ export function changes(home, lastSearchStarted) {
   }
   return out;
 }
+
+// A home first found on one site and now on both goes by another id: what you said about it goes along.
+export function carriedMarks(marks, homes) {
+  const out = { ...marks };
+  let moved = false;
+  for (const { id, merged_ids: ids } of homes) {
+    for (const other of ids || []) {
+      if (other === id || !out[other]) continue;
+      out[id] ||= out[other];
+      delete out[other];
+      moved = true;
+    }
+  }
+  return moved ? out : marks;
+}

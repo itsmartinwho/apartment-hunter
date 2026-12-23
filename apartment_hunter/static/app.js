@@ -3,6 +3,7 @@
 import { liveBackend } from './js/backend-live.js';
 import { CityView } from './js/city-view.js';
 import { loadCity } from './js/city-data.js';
+import { hasExtension } from './js/extension.js';
 import { toXY } from './js/geo.js';
 import { Model } from './js/model.js';
 import { mountAdd } from './js/ui/add.js';
@@ -17,6 +18,7 @@ import { mountJobs } from './js/ui/jobs.js';
 import { toast } from './js/ui/layers.js';
 import { mountLimits } from './js/ui/limits.js';
 import { mountMatters } from './js/ui/matters.js';
+import { mountOffer } from './js/ui/offer.js';
 import { mountPlaces } from './js/ui/places-layer.js';
 import { mountPlan } from './js/ui/plan-view.js';
 import { mountSettings } from './js/ui/settings.js';
@@ -30,7 +32,7 @@ const only = mode === 'demo'; // The page on its own, without the tool behind it
 async function start() {
   startTips();
   const { hasOwnHomes, ownBackend } = only ? await import('./js/backend-own.js') : {};
-  const own = only && (asked.has('mine') || (!asked.has('demo') && hasOwnHomes()));
+  const own = only && (asked.has('mine') || (!asked.has('demo') && (hasOwnHomes() || hasExtension())));
   const demo = !own && (only || asked.has('demo'));
   const backend = own ? ownBackend() : demo ? (await import('./js/backend-demo.js')).demoBackend() : liveBackend;
   const model = new Model(backend);
@@ -66,7 +68,8 @@ async function start() {
     $('#page').append(h('p', { class: 'fatal' }, `The tool does not answer (${error.message}). Is it still running?`));
     return;
   }
-  const page = { model, city, demo, own, only, toast, outlines };
+  const welcome = demo && only && !asked.has('demo'); // Somebody new: the offer, and nothing else yet.
+  const page = { model, city, demo, own, only, welcome, toast, outlines };
   page.show = (view) => {
     page.closeHome({ stay: true });
     page.route = null;
@@ -94,7 +97,9 @@ async function start() {
   mountSettings(page);
   if (own) mountAdd(page);
   mountFirst(page, main);
-  if (!own) mountJobs(page, main);
+  mountJobs(page, main);
+  if (only) mountOffer(page);
+  if (welcome) page.offer();
   window.addEventListener('pagehide', () => model.flush(true));
   await Promise.all([mesh, data, outlines]);
   model.connectWorker(worker);

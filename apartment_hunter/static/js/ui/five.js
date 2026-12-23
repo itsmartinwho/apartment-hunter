@@ -34,12 +34,12 @@ export function keepButton(page, id, label = false) {
   const on = model.marks[id]?.state === 'keep';
   return h('button', {
     type: 'button', class: `${label ? 'button' : 'icon-button'} keep`, 'aria-pressed': String(on),
-    'aria-label': on ? 'Take out of the plan' : 'Keep for the plan', 'data-tip': label ? null : on ? 'In your plan' : 'Keep for your plan',
+    'aria-label': on ? 'Take out of your visits' : 'Save to your visits', 'data-tip': label ? null : on ? 'In your visits' : 'Save to your visits',
     onclick: (event) => {
       event.stopPropagation();
       model.mark(id, { state: on ? null : 'keep' });
     },
-  }, icon('keep'), label ? (on ? 'In your plan' : 'Keep') : null);
+  }, icon('keep'), label ? (on ? 'In your visits' : 'Save') : null);
 }
 
 export function passButton(page, id, label = false) {
@@ -47,7 +47,7 @@ export function passButton(page, id, label = false) {
   const on = model.marks[id]?.state === 'pass';
   return h('button', {
     type: 'button', class: `${label ? 'button' : 'icon-button'} pass`, 'aria-pressed': String(on),
-    'aria-label': on ? 'Bring it back' : 'Not for me', 'data-tip': label ? null : 'Not for me: bring the next one',
+    'aria-label': on ? 'Bring it back' : 'Not for me', 'data-tip': label ? null : 'Not for me|The next one takes its place',
     onclick: (event) => {
       event.stopPropagation();
       model.mark(id, { state: on ? null : 'pass' });
@@ -58,11 +58,12 @@ export function passButton(page, id, label = false) {
 
 export function mountFive(page, root) {
   const { model } = page;
-  const title = h('h2', null, 'Five to see');
+  const title = h('h2', null, 'Your top 5');
   const sub = h('p', { class: 'side-sub' });
-  const cards = h('div', { class: `cards${page.own ? ' is-own' : ''}` });
+  const cards = h('div', { class: 'cards' });
+  const byHand = () => page.own && model.homes.every((home) => home.source === 'own'); // Nothing searched for yet.
   const stretch = h('div', { class: 'side-foot stretch', hidden: true });
-  const panel = h('section', { class: 'side five-side panel', 'aria-label': 'Five to see' }, h('div', { class: 'side-head' }, title, sub), cards, stretch);
+  const panel = h('section', { class: 'side five-side panel', 'aria-label': 'Your top 5' }, h('div', { class: 'side-head' }, title, sub), cards, stretch);
   root.append(panel);
 
   function card(home, i) {
@@ -87,10 +88,11 @@ export function mountFive(page, root) {
   function paint() {
     panel.hidden = model.view !== 'five' || Boolean(model.open);
     const { ranked, five, homes } = model;
-    title.textContent = five.length === 5 ? 'Five to see' : five.length ? `${plural(five.length, 'home')} to see` : 'Nothing fits yet';
-    if (page.own) sub.textContent = five.length < homes.length ? `best of your ${plural(homes.length, 'home')}` : 'best first';
-    else sub.textContent = five.length ? `best of ${count(ranked.length)} that fit, ${count(homes.length)} found` : `${count(homes.length)} homes found, none inside your limits`;
-    glide(cards, () => cards.replaceChildren(...five.map(card), ...(page.own && five.length < 5 ? [another()] : [])));
+    title.textContent = five.length > 1 ? `Your top ${five.length}` : five.length ? 'Your best match' : 'No match yet';
+    cards.classList.toggle('is-own', byHand());
+    if (byHand()) sub.textContent = five.length < homes.length ? `from your ${plural(homes.length, 'home')}` : 'best first';
+    else sub.textContent = five.length ? `from ${count(ranked.length)} ${ranked.length === 1 ? 'match' : 'matches'}` : `${count(homes.length)} homes found`;
+    glide(cards, () => cards.replaceChildren(...five.map(card), ...(byHand() && five.length < 5 ? [another()] : [])));
     const fresh = page.fresh && [...cards.children].find((el) => el.dataset.home === page.fresh);
     if (!fresh) return;
     page.fresh = null;
@@ -102,8 +104,8 @@ export function mountFive(page, root) {
     const kinds = new Set(); // One step of each kind: "$250 more" next to "$500 more" says nothing new.
     const steps = model.relax.filter((step) => (step.top || !model.five.length || step.opens > 2) && !kinds.has(step.key.split(':')[0]) && kinds.add(step.key.split(':')[0])).slice(0, 3);
     stretch.hidden = !steps.length;
-    stretch.replaceChildren(h('span', { class: 'stretch-label' }, 'If you stretch'), h('div', { class: 'steps' }, steps.map((step) => h('button', {
-      type: 'button', class: 'step', 'data-tip': step.top ? `${step.top} of them would join your five` : null, onclick: () => {
+    stretch.replaceChildren(h('span', { class: 'stretch-label' }, 'Widen search'), h('div', { class: 'steps' }, steps.map((step) => h('button', {
+      type: 'button', class: 'step', 'data-tip': step.top ? `${step.top} of them would be in your top 5` : null, onclick: () => {
         model.setLimits(step.patch);
         page.toast?.(step.label, () => model.setLimits(step.undo));
       },

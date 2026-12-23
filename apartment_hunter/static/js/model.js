@@ -2,7 +2,7 @@
 // Parts of the page listen with on(event); `change(fn)` edits the state, saves it and ranks again.
 
 import { buildAreas } from './areas.js';
-import { changes } from './changes.js';
+import { carriedMarks, changes } from './changes.js';
 import { fairRents } from './fair.js';
 import { hasPoint, isNum, toXY } from './geo.js';
 import { averageTrip, five, rank } from './rank.js';
@@ -61,6 +61,8 @@ export class Model {
     this.homes = listings;
     this.byId = new Map(listings.map((home) => [home.id, home]));
     this.lastSearch = lastSearch || null;
+    const marks = carriedMarks(this.marks, listings);
+    if (marks !== this.marks) this.save({ marks: this.marks = marks });
     this.fair = fairRents(listings);
     this.measureTrips();
     this.measureLight();
@@ -172,7 +174,7 @@ export class Model {
   }
 
   news(home) {
-    return changes(home, this.lastSearch?.started);
+    return changes(home, this.lastSearch?.first ? null : this.lastSearch?.started); // At first everything would be new.
   }
 
   averageTrip(home) {

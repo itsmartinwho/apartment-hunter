@@ -212,6 +212,8 @@ def make_handler(app, token, port):
         def static(self, path):
             if path == "/" + demo.CONFIG:
                 return self.json(200, demo.demo_config())
+            if path == "/" + demo.EXTENSION and not app:
+                return self.send(200, demo.extension_zip(f"http://localhost:{port}/"), demo.TYPES[".zip"])
             found = demo.find(path)
             if not found:
                 return self.send(404, "Not found", "text/plain")
@@ -322,11 +324,12 @@ def main(argv=None):
     mode.add_argument("--check", action="store_true", help="Check keys, Jev, and the Chrome connection")
     mode.add_argument("--demo", action="store_true", help="Show the page with invented homes; no keys or Chrome")
     mode.add_argument("--export-demo", metavar="FOLDER", help="Write the demo as static files for any web host")
+    parser.add_argument("--site", metavar="HOST", help="With --export-demo: the host name the website will have")
     args = parser.parse_args(argv)
     # The demo modes come first: they must not read .env or touch the data folder.
     if args.export_demo:
         try:
-            folder, count, size = demo.export(args.export_demo)
+            folder, count, size = demo.export(args.export_demo, args.site)
         except (ValueError, OSError) as error:
             sys.exit(str(error))
         return print(f"Demo written to {folder} ({count} files, {size / 1e6:.1f} MB)")

@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Apartment Hunter",
+  "version": "1.0.0",
+  "description": "Brings the homes from your StreetEasy and Zillow searches to Apartment Hunter. They stay in this browser.",
+  "homepage_url": "https://apartment-hunter-iota.vercel.app/",
+  "minimum_chrome_version": "116",
+  "permissions": ["scripting", "storage", "webRequest"],
+  "host_permissions": [
+    "https://*.streeteasy.com/*",
+    "https://www.zillow.com/*",
+    "https://apartment-hunter-iota.vercel.app/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["https://apartment-hunter-iota.vercel.app/*"], "js": ["bridge.js"], "run_at": "document_start" }
+  ],
+  "action": { "default_title": "Open Apartment Hunter" },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+}

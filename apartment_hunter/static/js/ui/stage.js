@@ -17,12 +17,13 @@ export function mountStage(page) {
   });
 
   const paintPlaces = () => {
-    city.places = model.places.map((place) => {
+    city.places = (page.welcome ? [] : model.places).map((place) => {
       const [x, y] = toXY(place.lat, place.lon);
       return { x, y, label: place.label };
     });
     city.draw();
   };
+  page.paintPlaces = paintPlaces;
   model.on('places', paintPlaces);
   model.on('change', (patch) => patch.places && paintPlaces());
   paintPlaces();
@@ -44,7 +45,7 @@ export function mountStage(page) {
   };
 
   page.refreshStage = () => {
-    if (!model.city) return;
+    if (!model.city || page.welcome) return;
     const main = chosen().filter(hasPoint);
     const open = model.open && model.home(model.open);
     if (open && hasPoint(open) && !main.some((home) => home.id === open.id)) main.push(open);

@@ -1,5 +1,6 @@
 // What the renter will not go beyond, and where they would like to live, painted on a map.
 
+import { hasExtension } from '../extension.js';
 import { AMENITY_LABELS } from '../rank.js';
 import { SITE, count, h, icon, info, plural, s } from './dom.js';
 import { choices, field, layer, toast, toggle } from './layers.js';
@@ -109,7 +110,7 @@ export function mountLimits(page) {
             } }, label);
             return chip;
           })), toggle('Not on the ground floor', model.limits.no_ground_floor, (on) => set({ no_ground_floor: on }))),
-          page.own ? null : field('Look in', h('div', { class: 'toggles' }, Object.entries(SITE).map(([id, name]) => toggle(name, has(model.limits.sources, id), () => flip('sources', id))),
+          page.own && !hasExtension() ? null : field('Look in', h('div', { class: 'toggles' }, Object.entries(SITE).map(([id, name]) => toggle(name, has(model.limits.sources, id), () => flip('sources', id))),
             toggle('Whole buildings on Zillow', model.limits.include_building_groups, (on) => set({ include_building_groups: on }), 'Buildings that list a starting rent instead of single homes'),
             toggle('Count free months in the rent', model.limits.use_net_effective, (on) => set({ use_net_effective: on }), 'Ranks by the rent averaged over the lease, when a listing gives free months')))),
         h('div', { class: 'limits-map' }, areaPainter(page)));
