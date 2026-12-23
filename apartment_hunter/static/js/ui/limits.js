@@ -1,7 +1,8 @@
 // What the renter will not go beyond, and where they would like to live, painted on a map.
 
 import { hasExtension } from '../extension.js';
-import { AMENITY_LABELS } from '../rank.js';
+import { LENSES } from '../lens.js';
+import { AMENITY_LABELS, ANY_RENT } from '../rank.js';
 import { SITE, count, h, icon, info, plural, s } from './dom.js';
 import { choices, field, layer, toast, toggle } from './layers.js';
 
@@ -64,8 +65,8 @@ export function mountLimits(page) {
   }
 
   function slide(label, key, { min, max, step, words, any = null }) { // `any`: what the far end stands for.
-    const input = h('input', { type: 'range', min, max, step, value: model.limits[key], class: 'dialer', 'aria-label': label });
-    const out = h('b', null, words(model.limits[key]));
+    const input = h('input', { type: 'range', min, max, step, value: model.limits[key] ?? any ?? min, class: 'dialer', 'aria-label': label });
+    const out = h('b', null, words(model.limits[key] ?? any ?? min));
     const paint = () => input.style.setProperty('--at', `${((input.value - min) / (max - min)) * 100}%`);
     input.addEventListener('input', () => {
       const value = any && +input.value >= max ? any : +input.value;
@@ -99,6 +100,9 @@ export function mountLimits(page) {
           field('Bedrooms', beds()),
           field('Bathrooms', choices([[0, 'Any'], [1, '1+'], [1.5, '1.5+'], [2, '2+'], [3, '3+']], (n) => n === model.limits.baths_min, (n) => set({ baths_min: n }), 'Bathrooms')),
           field('Move in', dates(), toggle('Only homes that state a date', model.limits.strict_move_in, (on) => set({ strict_move_in: on }))),
+          field('Sun and fair rent',
+            slide('Direct sun', 'sun_min', { min: 0, max: 8, step: 0.5, words: (v) => (v ? `${v} h a day or more` : 'Any') }),
+            slide('Rent beside similar homes', 'fair_max', { min: LENSES.rent.min, max: LENSES.rent.max, step: 5, any: ANY_RENT, words: (v) => (v >= ANY_RENT ? 'Any' : v === 0 ? 'The same or less' : LENSES.rent.words(v)) })),
           field('Size and distance',
             slide('Size', 'sqft_min', { min: 0, max: 1500, step: 50, words: (v) => (v ? `${count(v)} ft² or more` : 'Any') }),
             slide('Walk to the subway', 'max_walk_min', { min: 1, max: 20, step: 1, any: page.own ? 99 : null, words: (v) => (v > 20 ? 'Any' : `${v} min or less`) }),
@@ -141,22 +145,10 @@ function areaPainter(page) {
   const counts = new Map();
   for (const home of model.homes) counts.set(home.area_id, (counts.get(home.area_id) || 0) + 1);
 
-  // Leaving one part out of a whole borough: the borough is replaced by its other parts.
-  function without(areas, id) {
-    let list = areas.filter((a) => a !== id && !model.areas.descendants(id).includes(a));
-    for (const parent of model.areas.ancestors(id).reverse()) {
-      if (!list.includes(parent)) continue;
-      const keep = new Set([id, ...model.areas.ancestors(id)]);
-      list = [...list.filter((a) => a !== parent), ...(model.areas.children.get(parent) || []).map((c) => c.id).filter((c) => c !== id && !keep.has(c)),
-        ...(model.areas.children.get(parent) || []).map((c) => c.id).filter((c) => c !== id && keep.has(c))];
-    }
-    return list.filter((a) => a !== id);
-  }
-
   function paintArea(id) {
     if (brush === 0) {
       if (!inside(id)) return;
-      model.setLimits({ areas: without(model.limits.areas, id) });
+      model.setLimits({ areas: model.areas.leaveOut(model.limits.areas, id) });
     } else {
       const patch = {};
       if (tier(id) !== brush || model.tiers[id] === undefined) patch.tiers = { ...model.tiers, [id]: brush };

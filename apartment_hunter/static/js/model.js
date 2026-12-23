@@ -5,7 +5,7 @@ import { buildAreas } from './areas.js';
 import { carriedMarks, changes } from './changes.js';
 import { fairRents } from './fair.js';
 import { hasPoint, isNum, toXY } from './geo.js';
-import { averageTrip, five, rank } from './rank.js';
+import { averageTrip, centralTrip, five, rank, within } from './rank.js';
 import { explain } from './reasons.js';
 import { relaxations, widerThanLastSearch } from './relax.js';
 import { homeLight } from './sun.js';
@@ -185,6 +185,20 @@ export class Model {
 
   averageTrip(home) {
     return averageTrip(home, this.ctx);
+  }
+
+  // To the renter's places, or to Midtown and Downtown while there are none.
+  tripOf(home) {
+    return averageTrip(home, this.ctx) ?? centralTrip(home, this.ctx);
+  }
+
+  // The homes every other limit lets through.
+  besides(limit) {
+    return within(this.homes, this.ctx, limit);
+  }
+
+  fitting(limits) {
+    return within(this.homes, this.context(limits)).length;
   }
 
   needsSearch() {

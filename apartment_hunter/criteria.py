@@ -137,6 +137,8 @@ _LIMITS = {
     "max_tier": 4,
     "max_walk_min": 15,
     "max_travel_min": 0,  # Average minutes to your places. 0 means off.
+    "sun_min": 0,  # Hours of direct sun a day, worked out from the buildings around. 0 means off.
+    "fair_max": 100,  # Most percent over the rent of similar homes. 0 means at or under it, 100 means off.
     "no_ground_floor": False,
     "must_have": [],
     "sources": ["streeteasy", "zillow"],
@@ -187,7 +189,7 @@ def clean_limits(limits):
     out = dict(defaults)
     out.update({k: v for k, v in (limits or {}).items() if k in defaults})
     for key in ("price_min", "price_max", "beds_min", "beds_max", "sqft_min", "max_tier", "max_walk_min",
-                "max_travel_min"):
+                "max_travel_min", "fair_max"):
         try:
             out[key] = int(out[key])
         except (TypeError, ValueError):
@@ -196,7 +198,12 @@ def clean_limits(limits):
         out["baths_min"] = float(out["baths_min"])
     except (TypeError, ValueError):
         out["baths_min"] = defaults["baths_min"]
+    try:
+        out["sun_min"] = max(0, min(8, float(out["sun_min"])))
+    except (TypeError, ValueError):
+        out["sun_min"] = defaults["sun_min"]
     out["max_travel_min"] = max(0, min(90, out["max_travel_min"]))
+    out["fair_max"] = max(-40, min(100, out["fair_max"]))
     out["areas"] = [int(a) for a in out.get("areas") or [] if str(a).isdigit()] or list(DEFAULT_SEARCH_AREAS)
     out["must_have"] = [a for a in out.get("must_have") or [] if a in AMENITIES]
     out["sources"] = [s for s in out.get("sources") or [] if s in ("streeteasy", "zillow")]

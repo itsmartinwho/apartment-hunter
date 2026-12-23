@@ -27,6 +27,15 @@ def test_clean_limits_bounds_the_trip_limit():
     assert clean({"max_travel_min": "x"})["max_travel_min"] == 0
 
 
+def test_clean_limits_bounds_sun_and_fair_rent():
+    clean = criteria.clean_limits
+    assert (clean({})["sun_min"], clean({})["fair_max"]) == (0, 100)
+    assert clean({"sun_min": "2.5", "fair_max": "-10"})["sun_min"] == 2.5
+    assert clean({"sun_min": 40, "fair_max": 900})["sun_min"] == 8
+    assert clean({"fair_max": -900})["fair_max"] == -40
+    assert clean({"sun_min": "x", "fair_max": None})["fair_max"] == 100
+
+
 def test_every_criterion_has_help_and_a_meaning():
     assert set(jev.MEANINGS) == set(criteria.CRITERION_IDS)
     assert all(c["help"] and c["group"] for c in criteria.CRITERIA)

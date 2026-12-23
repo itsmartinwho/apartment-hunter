@@ -2,7 +2,7 @@
 
 import { isNum } from './geo.js';
 import {
-  AMENITY_LABELS, compareRanked, dayNumber, failures, five, prepareLimits, scored,
+  AMENITY_LABELS, ANY_RENT, compareRanked, dayNumber, failures, five, prepareLimits, scored,
 } from './rank.js';
 
 const SITE = { streeteasy: 'StreetEasy', zillow: 'Zillow' };
@@ -42,6 +42,11 @@ function steps(limits, ctx, near) {
   if (limits.max_travel_min > 0) {
     add('max_travel_min', '10 more minutes of travel', { max_travel_min: limits.max_travel_min + 10 });
   }
+  if (limits.sun_min > 0) {
+    const hours = Math.max(0, limits.sun_min - 1);
+    add('sun_min', hours ? `${hours} h of sun` : 'Any sun', { sun_min: hours });
+  }
+  if (limits.fair_max < ANY_RENT) add('fair_max', '10% over similar homes', { fair_max: limits.fair_max + 10 });
   if (isNum(limits.max_tier) && limits.max_tier < 4) {
     add('max_tier', 'Include more neighborhoods', { max_tier: limits.max_tier + 1 });
   }

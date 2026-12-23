@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import {
   CRITERION_IDS, DEFAULT_WEIGHTS, GROUPS, composite, criterionScores, effectivePrice, failedLimits, five,
-  groupWeight, leastRent, rank, round4, scaleGroup, unverifiedMustHaves, usualBeds,
+  groupWeight, leastRent, rank, round4, scaleGroup, unverifiedMustHaves, usualBeds, within,
 } from '../../apartment_hunter/static/js/rank.js';
 import { LIMITS, context, listing, random } from './fixtures.mjs';
 
@@ -145,7 +145,9 @@ test('without places, a central home scores higher; the first place takes over',
   assert.equal(central([50, 60]), 0);
   assert.equal(central([null, null]), null);
   assert.equal(central([10, 20], { places: [{ label: 'Work' }], trips: new Map([['se:1', [null]]]) }), null);
-  assert.deepEqual(failedLimits(listing(), context({ max_travel_min: 5 }, { central: new Map([['se:1', [50, 60]]]) })), []);
+  const reasons = (more) => failedLimits(listing(), context({ max_travel_min: 5 }, { central: new Map([['se:1', [50, 60]]]), ...more })).map((f) => f.reason);
+  assert.deepEqual(reasons(), ['Too far from the center']);
+  assert.deepEqual(reasons({ places: [{ label: 'Work' }], trips: new Map([['se:1', [70]]]) }), ['Too far from your places']);
 });
 
 test('a floor its building does not have is not believed', () => {
@@ -163,6 +165,19 @@ test('the trip limit is off at 0 and ignores unknown trips', () => {
   assert.deepEqual(failed(30), ['max_travel_min']);
   assert.deepEqual(failed(45), []);
   assert.deepEqual(failedLimits(listing(), context({ max_travel_min: 5 })), []);
+});
+
+test('sun and fair rent are limits, off by default, and unknown passes', () => {
+  const extra = { light: new Map([['se:1', { expected: 2.4 }]]), fair: new Map([['se:1', { gap: -0.12 }]]) };
+  const failed = (limits, more = extra) => failedLimits(listing(), context(limits, more)).map((f) => f.key);
+  assert.deepEqual(failed({}), []);
+  assert.deepEqual(failed({ sun_min: 0, fair_max: 100 }), []);
+  assert.deepEqual(failed({ sun_min: 2, fair_max: 12 }), []);
+  assert.deepEqual(failed({ sun_min: 3, fair_max: 0 }), ['sun_min', 'fair_max']);
+  assert.deepEqual(failed({ sun_min: 3, fair_max: 0 }, {}), []);
+  const homes = [listing()];
+  assert.equal(within(homes, context({ sun_min: 3 }, extra)).length, 0);
+  assert.equal(within(homes, context({ sun_min: 3 }, extra), 'sun_min').length, 1);
 });
 
 test('every failed limit is listed, and the first is the counted reason', () => {

@@ -141,7 +141,7 @@ def share_tags(site=None):
     if site and HOST_NAME.fullmatch(site):
         tags += [("property", "og:url", f"https://{site}/"), ("property", "og:image", f"https://{site}/{PICTURE}"),
                  ("property", "og:image:width", "1200"), ("property", "og:image:height", "630"),
-                 ("property", "og:image:alt", "Five numbered homes on a sunlit model of New York, beside their rents"),
+                 ("property", "og:image:alt", "One sentence as filters, and the three best homes on a sunlit New York"),
                  ("name", "twitter:card", "summary_large_image")]
     return "".join(f'  <meta {kind}="{name}" content="{escape(text)}">\n' for kind, name, text in tags)
 

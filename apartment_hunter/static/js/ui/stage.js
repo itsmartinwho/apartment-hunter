@@ -1,10 +1,12 @@
 // What the city shows for each view: the five in gold, the other homes as dots, the way to work, the visiting round.
 
-import { hasPoint, toXY } from '../geo.js';
+import { hasPoint, isNum, toXY } from '../geo.js';
+import { LENSES } from '../lens.js';
 import { h, lineLook, money, placeName, tipAt, hideTip, bedsWord } from './dom.js';
 
 const TONES = { 1: '#e79a00', 2: '#5f86c4', 3: '#93abd0', 4: '#b9c7dc' };
 const QUIET = '#8fa6c6';
+const OUT = '#7f93b1';
 
 export function mountStage(page) {
   const { model, city } = page;
@@ -17,7 +19,7 @@ export function mountStage(page) {
   });
 
   const paintPlaces = () => {
-    city.places = (page.welcome ? [] : model.places).map((place) => {
+    city.places = (page.welcome && !page.asksPlace ? [] : model.places).map((place) => {
       const [x, y] = toXY(place.lat, place.lon);
       return { x, y, label: place.label };
     });
@@ -41,23 +43,28 @@ export function mountStage(page) {
   // Homes the current view is about, numbered.
   const chosen = () => {
     if (model.view === 'plan') return page.plan ? page.plan.stops.map((stop) => stop.home) : model.kept();
+    if (page.welcome) return page.lens === 'sun' || page.lens === 'rent' ? [] : model.five.slice(0, 3);
     return model.five;
   };
 
   page.refreshStage = () => {
-    if (!model.city || page.welcome) return;
+    if (!model.city) return;
     const main = chosen().filter(hasPoint);
     const open = model.open && model.home(model.open);
     if (open && hasPoint(open) && !main.some((home) => home.id === open.id)) main.push(open);
     const ids = new Set(main.map((home) => home.id));
-    const dots = model.ranked.filter((home) => hasPoint(home) && !ids.has(home.id)).map((home) => {
-      const spot = model.spot(home);
+    const lens = !open && model.view !== 'plan' ? LENSES[page.lens] : null;
+    const shown = page.welcome ? model.homes : lens ? model.besides(lens.limit) : model.ranked;
+    const dots = shown.filter((home) => hasPoint(home) && !ids.has(home.id)).map((plain) => {
+      const spot = model.spot(plain);
+      const home = model.rankedById.get(plain.id);
       const full = model.view === 'all';
-      return {
-        id: home.id, x: spot.x, y: spot.y, z: spot.z, colour: full ? TONES[home.tier] : QUIET,
-        size: full ? 4 + home.score * 4 : 3.2, fade: open ? 0.35 : full ? 1 : 0.75, strong: page.hover === home.id,
-      };
-    }).reverse();
+      const at = { id: plain.id, x: spot.x, y: spot.y, z: spot.z, strong: page.hover === plain.id };
+      if (!home) return { ...at, colour: OUT, size: 2.4, fade: 0.6 }; // Outside the limits.
+      const value = lens?.value(home, model);
+      if (lens) return { ...at, colour: isNum(value) ? lens.colour(value) : OUT, size: full ? 4 + home.score * 4 : 5.2, fade: 1 };
+      return { ...at, colour: full ? TONES[home.tier] : QUIET, size: full ? 4 + home.score * 4 : page.welcome ? 4.4 : 3.2, fade: open ? 0.35 : full ? 1 : 0.75 };
+    }).sort((a, b) => a.size - b.size);
     const pins = [];
     const picks = [];
     main.forEach((home) => {
@@ -79,7 +86,8 @@ export function mountStage(page) {
       h('span', { class: 'dot-tip' },
         home.photos?.[0] ? h('img', { src: home.photos[0], alt: '', width: 96, height: 64 }) : null,
         h('span', null, h('b', null, money(home.price)), h('span', null, placeName(home)),
-          h('span', null, [bedsWord(home), home.area_name].filter(Boolean).join(', ')))));
+          h('span', null, [bedsWord(home), home.area_name].filter(Boolean).join(', ')),
+          LENSES[page.lens] && isNum(LENSES[page.lens].value(home, model)) ? h('span', null, LENSES[page.lens].one(LENSES[page.lens].value(home, model))) : null)));
     return undefined;
   };
   city.onDot = showTip;
@@ -93,18 +101,19 @@ export function mountStage(page) {
   };
 
   // Space the panels leave free, measured, so the city always centres on what can be seen.
-  page.frame = ({ ms, only } = {}) => {
-    const homes = (only || chosen()).filter(hasPoint);
+  page.frame = ({ ms, only, also = [], closest = only ? 800 : 1700 } = {}) => {
+    const homes = (only || (page.welcome ? model.homes : chosen())).filter(hasPoint);
     city.setPad(page.pad());
     if (!homes.length) return;
     const points = homes.flatMap((home) => { // The pin and the foot of the building, so neither ends under a panel.
       const spot = model.spot(home);
       return [[spot.x, spot.y, spot.z + 30], [spot.x, spot.y, 0]];
     });
-    city.frameAll(points, { ms, closest: only ? 800 : 1700 });
+    city.frameAll([...points, ...also.map((place) => [...toXY(place.lat, place.lon), 0])], { ms, closest });
   };
 
   page.pad = () => {
+    if (page.welcome) return page.helloPad();
     const wide = window.innerWidth > 1100;
     const area = (name) => {
       const el = document.querySelector(name);
@@ -113,10 +122,12 @@ export function mountStage(page) {
     const sheet = document.querySelector('.sheet.is-on'); // Still sliding in, so ask for its size, not its place.
     const sheetArea = sheet && { left: window.innerWidth - sheet.offsetWidth };
     // The city runs under the header on a wide screen, and has its own place below it on a narrow one.
-    const pad = wide ? { left: 30, right: 30, top: 134, bottom: 76 } : { left: 44, right: 62, top: 128, bottom: 58 };
+    const pad = wide ? { left: 30, right: 30, top: 134, bottom: 76 } : { left: window.innerWidth >= 700 ? 44 : window.innerHeight > 740 ? 92 : 150, right: 62, top: 128, bottom: 58 };
     const left = wide && (area('.matters') || area('.dial'));
     const right = wide && (sheetArea || area('.side:not([hidden])'));
     if (left) pad.left = left.right + 40;
+    const lens = wide && area('.lens');
+    if (lens) pad.top = Math.max(pad.top, lens.bottom + 70); // A pin stands taller than its building.
     if (right) pad.right = window.innerWidth - right.left + 40;
     return pad;
   };

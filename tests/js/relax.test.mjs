@@ -7,6 +7,13 @@ import { LIMITS, areas, context, listing } from './fixtures.mjs';
 const home = (id, extra = {}) => listing({ id, street: `${id.length} ${id} St`, ...extra });
 const byKey = (list) => Object.fromEntries(list.map((r) => [r.key, r]));
 
+test('less sun and a dearer rent are ways to widen a search', () => {
+  const extra = { light: new Map([['dim', { expected: 2.2 }]]), fair: new Map([['dear', { gap: -0.06 }]]) };
+  const out = byKey(relaxations([home('match'), home('dim'), home('dear')], context({ sun_min: 3, fair_max: 0 }, extra), {}));
+  assert.deepEqual([out.sun_min.label, out.sun_min.opens, out.sun_min.patch], ['2 h of sun', 1, { sun_min: 2 }]);
+  assert.deepEqual([out.fair_max.label, out.fair_max.opens, out.fair_max.patch], ['10% over similar homes', 1, { fair_max: 10 }]);
+});
+
 test('each step says what it opens and how many reach the five', () => {
   const limits = { price_max: 5000, max_walk_min: 10, areas: [100], must_have: ['doorman'] };
   const homes = [

@@ -45,8 +45,16 @@ function homeOf(raw, saved) {
   return home;
 }
 
-export function demoBackend() {
+// On the first screen only the sentence rules homes out.
+const OPEN = {
+  price_min: 0, price_max: 15_000, no_budget: false, beds_min: 0, beds_max: 4, baths_min: 0, sqft_min: 0, areas: [100, 300], max_tier: 4,
+  max_walk_min: 99, max_travel_min: 0, sun_min: 0, fair_max: 100, move_in_from: null, move_in_by: null, strict_move_in: false, no_ground_floor: false, must_have: [],
+};
+
+// `afresh`: the first screen starts with nothing set, whatever was set in the example before.
+export function demoBackend({ afresh = false } = {}) {
   const saved = { inspected: [], read: [], searched: null, settings: {}, ...load() };
+  if (afresh) saved.settings = saved.settings.marks ? { marks: saved.settings.marks } : {};
   const keep = () => {
     try {
       localStorage.setItem(KEY, JSON.stringify(saved));
@@ -94,7 +102,7 @@ export function demoBackend() {
     async config() {
       const [config, file] = await Promise.all([fetch('demo/config.json').then((r) => r.json()), homes()]);
       const limits = { ...config.limits, move_in_from: inDays(14), move_in_by: inDays(56), ...limitsOf(file.limits) };
-      return { ...config, default_limits: { ...limits }, limits, places: file.places, last_search: lastSearch(), ...saved.settings };
+      return { ...config, default_limits: { ...limits }, limits, places: file.places, last_search: lastSearch(), ...(afresh ? { limits: { ...limits, ...OPEN }, places: [] } : {}), ...saved.settings };
     },
     async listings() {
       const { listings, second } = await homes();
@@ -137,12 +145,6 @@ export function demoBackend() {
     async cancel() {
       stopped = true;
       return { ok: true };
-    },
-    sentences: () => data.describe.map((item) => item.text),
-    async describe(text) {
-      await sleep(700);
-      const { answer } = data.describe.find((item) => item.text === text);
-      return { ...answer, limits: limitsOf(answer.limits) };
     },
     startOver() {
       localStorage.removeItem(KEY);

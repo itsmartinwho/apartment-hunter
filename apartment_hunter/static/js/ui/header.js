@@ -3,7 +3,7 @@
 import { CENTRAL_AREAS } from '../areas.js';
 import { canInstall, hasExtension } from '../extension.js';
 import { isNum } from '../geo.js';
-import { AMENITY_LABELS } from '../rank.js';
+import { AMENITY_LABELS, ANY_RENT } from '../rank.js';
 import { bedsWord, count, day, h, icon, money, stamp } from './dom.js';
 
 const VIEWS = [['five', 'Top 5'], ['all', 'All'], ['plan', 'Visits']];
@@ -22,6 +22,8 @@ export function limitsWords(model) {
   if (limits.move_in_from && limits.move_in_by) words.push(`${day(limits.move_in_from)} to ${day(limits.move_in_by)}`);
   for (const need of limits.must_have) words.push(AMENITY_LABELS[need]);
   if (isNum(limits.max_travel_min) && limits.max_travel_min > 0) words.push(`Trips under ${limits.max_travel_min} min`);
+  if (limits.sun_min > 0) words.push(`${limits.sun_min}+ h of sun`);
+  if (limits.fair_max < ANY_RENT) words.push(limits.fair_max === 0 ? 'Fair rent' : `${Math.abs(limits.fair_max)}% ${limits.fair_max < 0 ? 'under' : 'over'} similar`);
   return words;
 }
 

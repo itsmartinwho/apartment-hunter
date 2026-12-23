@@ -1,16 +1,11 @@
 // The places the renter goes to: work, school, someone's home. Up to three; found offline, sent nowhere.
 
 import { findPlaces, parseAddresses } from '../places.js';
-import { fetchPacked } from '../city-data.js';
 import { bullets, h, icon } from './dom.js';
 import { layer } from './layers.js';
+import { addresses } from './wish-box.js';
 
 const LABELS = ['Work', 'School', 'Partner', 'Gym', 'Family'];
-let book = null;
-const addresses = () => {
-  book ||= fetchPacked('data/addresses.json.gz').then((buffer) => parseAddresses(new TextDecoder().decode(buffer)));
-  return book;
-};
 
 export function mountPlaces(page) {
   const { model } = page;

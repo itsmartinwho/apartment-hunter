@@ -81,5 +81,17 @@ export function buildAreas(list) {
     return within(id, set);
   }
 
-  return { byId, children, roots, ancestors, descendants, covered, tierOf, inSelection };
+  // Leaving one part out of a whole borough: the borough is replaced by its other parts.
+  function leaveOut(selected, id) {
+    let list = selected.filter((a) => a !== id && !descendants(id).includes(a));
+    const keep = new Set([id, ...ancestors(id)]);
+    for (const parent of [...ancestors(id)].reverse()) {
+      if (!list.includes(parent)) continue;
+      const parts = (children.get(parent) || []).map((c) => c.id).filter((c) => c !== id);
+      list = [...list.filter((a) => a !== parent), ...parts.filter((c) => !keep.has(c)), ...parts.filter((c) => keep.has(c))];
+    }
+    return list;
+  }
+
+  return { byId, children, roots, ancestors, descendants, covered, tierOf, inSelection, leaveOut };
 }

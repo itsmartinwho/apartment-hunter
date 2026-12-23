@@ -19,6 +19,12 @@ test('a tier is inherited from the nearest ancestor, else 3', () => {
   assert.equal(areas.tierOf(157, { 157: 9, 100: 2 }).tier, 2);
 });
 
+test('leaving a neighborhood out keeps the rest of its borough', () => {
+  const left = areas.leaveOut([100, 300], 157);
+  assert.deepEqual([157, 115, 154, 302].map((id) => areas.inSelection(id, left)), [false, true, true, true]);
+  assert.deepEqual(areas.leaveOut([302, 321], 302), [321]);
+});
+
 test('selection and coverage', () => {
   assert.equal(areas.inSelection(157, [100]), true);
   assert.equal(areas.inSelection(157, ['102']), true);

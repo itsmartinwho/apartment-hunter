@@ -13,9 +13,11 @@ import { $, h, startTips } from './js/ui/dom.js';
 import { mountFirst } from './js/ui/first.js';
 import { mountFive } from './js/ui/five.js';
 import { mountHeader } from './js/ui/header.js';
+import { mountHello } from './js/ui/hello.js';
 import { mountHome } from './js/ui/home.js';
 import { mountJobs } from './js/ui/jobs.js';
 import { toast } from './js/ui/layers.js';
+import { mountLens } from './js/ui/lens-panel.js';
 import { mountLimits } from './js/ui/limits.js';
 import { mountMatters } from './js/ui/matters.js';
 import { mountOffer } from './js/ui/offer.js';
@@ -34,7 +36,8 @@ async function start() {
   const { hasOwnHomes, ownBackend } = only ? await import('./js/backend-own.js') : {};
   const own = only && (asked.has('mine') || (!asked.has('demo') && (hasOwnHomes() || hasExtension())));
   const demo = !own && (only || asked.has('demo'));
-  const backend = own ? ownBackend() : demo ? (await import('./js/backend-demo.js')).demoBackend() : liveBackend;
+  const welcome = demo && only && !asked.has('demo'); // Somebody new: what this is, and nothing else yet.
+  const backend = own ? ownBackend() : demo ? (await import('./js/backend-demo.js')).demoBackend({ afresh: welcome }) : liveBackend;
   const model = new Model(backend);
   const city = new CityView($('#stage'));
   const worker = new Worker(new URL('./js/city-worker.js', import.meta.url), { type: 'module' });
@@ -68,7 +71,6 @@ async function start() {
     $('#page').append(h('p', { class: 'fatal' }, `The tool does not answer (${error.message}). Is it still running?`));
     return;
   }
-  const welcome = demo && only && !asked.has('demo'); // Somebody new: the offer, and nothing else yet.
   const page = { model, city, demo, own, only, welcome, toast, outlines };
   page.show = (view) => {
     page.closeHome({ stay: true });
@@ -87,6 +89,7 @@ async function start() {
   const main = $('#page');
   mountMatters(page, main);
   mountDial(page, main);
+  mountLens(page, main);
   mountFive(page, main);
   mountAll(page, main);
   mountPlan(page, main);
@@ -99,7 +102,7 @@ async function start() {
   mountFirst(page, main);
   mountJobs(page, main);
   if (only) mountOffer(page);
-  if (welcome) page.offer();
+  if (welcome) mountHello(page);
   window.addEventListener('pagehide', () => model.flush(true));
   await Promise.all([mesh, data, outlines]);
   model.connectWorker(worker);

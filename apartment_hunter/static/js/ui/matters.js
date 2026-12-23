@@ -59,8 +59,8 @@ export function mountMatters(page, root) {
   const panel = h('section', { class: 'matters panel', 'aria-label': 'What matters to you' },
     h('div', { class: 'panel-head' }, h('h2', null, 'What matters'), presets,
       h('button', { type: 'button', class: 'icon-button only-narrow', 'aria-label': 'Close', onclick: () => document.body.classList.remove('show-matters') }, icon('close'))),
-    rows.map((r) => r.row), places,
-    page.own ? null : h('button', { type: 'button', class: 'quiet-button say', onclick: () => page.openWords?.() }, icon('words'), 'Say it in your own words'));
+    h('button', { type: 'button', class: 'say', onclick: () => page.openWords?.() }, icon('words'), 'Say it in your own words'),
+    rows.map((r) => r.row), places);
   root.append(panel, h('button', { type: 'button', class: 'button only-narrow open-matters', onclick: () => document.body.classList.add('show-matters') }, icon('settings'), 'What matters'));
 
   function paint() {

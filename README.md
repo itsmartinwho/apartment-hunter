@@ -2,14 +2,14 @@
 
 StreetEasy and Zillow in one search, with the best apartments for you first, and why.
 
-![Your top 5 on a sunlit model of New York, each with its rent, its good sides and its weak ones](docs/screenshot.png)
+![One sentence turned into filters, how many homes each one leaves, and the three best on a sunlit model of New York](docs/screenshot.png)
 
 **[Open it in your browser](https://apartment-hunter-iota.vercel.app)**
 
 ## Find your homes
 
 1. Open the website on a computer, press **Add to Chrome** and follow the three pictures. Edge, Brave and Arc work too.
-2. Say your rent and bedrooms, and press **Search**.
+2. Say what you want in one sentence, such as "One bedroom under $4,500, 3 hours of sun, 25 minutes to Union Square, fair rent", and press **Search**.
 
 The extension opens one search page of each site in a tab, reads the homes that page was sent, closes it and comes back. Hundreds of homes are then ranked at once, with their sunlight, trips and fair rent. If a site asks whether you are human, you answer it in that tab and the search goes on.
 
@@ -19,7 +19,7 @@ In Safari, in Firefox and on a phone you can look at the example, or add apartme
 
 ## Run it on your computer instead
 
-The same page also runs with a tool on your own computer. It adds photo checks, a deeper look at one listing, and searching in your own words. To look around first:
+The same page also runs with a tool on your own computer. It adds photo checks and a deeper look at one listing. To look around first:
 
 ```bash
 uv sync
@@ -34,12 +34,12 @@ uv run hunt
 
 The page opens at http://127.0.0.1:8777. Set your rent and bedrooms, say where you work, and click **Search**. Chrome asks "Allow remote debugging?" the first time: click **Allow**. It asks again only when the connection restarts. If your Chrome cannot be reached, put `CHROME_MODE=dedicated` in `.env` to use a separate Chrome window. The tool loads one StreetEasy page and one Zillow page in background tabs of its own and never attaches to yours. The homes stay on your computer, in `~/.apartment-hunter`.
 
-Searching, ranking, sunlight, trips, fair rent and the visiting plan need **no key**. Two features use paid models and need two keys in a file named `.env` (copy `.env.example`):
+Searching, your own words, ranking, sunlight, trips, fair rent and the visiting plan need **no key**. Two features use paid models and need two keys in a file named `.env` (copy `.env.example`):
 
 | Feature | Keys |
 | --- | --- |
 | Photo checks (views, light, windows, renovation, space) | `TYPESAFE_API_KEY` for Jev and `VISION_API_KEY` or `TEXT_MODEL_API_KEY` (OpenRouter) |
-| Searching in your own words | `TYPESAFE_API_KEY` and `TEXT_MODEL_API_KEY` |
+| Your own words read by a model, which also takes wishes without a number | `TYPESAFE_API_KEY` and `TEXT_MODEL_API_KEY` |
 
 `uv run hunt --check` tests the keys, Jev and the Chrome connection.
 
@@ -54,7 +54,8 @@ Searching, ranking, sunlight, trips, fair rent and the visiting plan need **no k
 - **New and cheaper.** What appeared, and what changed its rent, since the last search.
 - **Visits.** An order for the visits with subway times, and the hours when the sun comes in. Copy it, or save it to your calendar.
 - **Limits.** Rent, bedrooms, bathrooms, size, dates, walk to the subway, trip time, must-haves, sites, and a map where you paint the neighborhoods you love, like or rule out. A first search on the website starts from half your highest rent up to it, the bedrooms that rent usually buys, and central Manhattan and Brooklyn; change any of it.
-- **In your own words.** "Chelsea or West Village, under $6,500, light matters most." You see each change before it is made, and you can undo it.
+- **In your own words.** "Chelsea or West Village, under $6,500, 3 hours of sun, 25 minutes to Union Square, fair rent." The page reads the sentence itself, as you type: what it understood lights up and becomes a filter. Nothing is sent anywhere.
+- **Sun, trip and rent on the city.** Color every home by its hours of sun, its trip or its rent beside similar homes, see how they spread, and set the limit on the same scale.
 - **All homes, side by side.** The whole list in tiers, and up to three homes compared line by line.
 - **Photo check and deep look.** A vision model describes the photos and Jev judges them. A deep look also opens the listing's own page and reads its description and amenities.
 

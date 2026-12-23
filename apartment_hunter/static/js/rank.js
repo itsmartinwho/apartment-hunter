@@ -7,6 +7,7 @@ export const TIER_CUTS = [0.1, 0.3, 0.6]; // Tier 1 is the top 10 percent, then 
 const BUILDING_TRUST = 0.6; // Building-group photos show the building and model units, not your unit.
 const FLOOR_LEVELS = [0, 3, 8, 18]; // Typical floor for each Jev floor_estimate level.
 const ENOUGH_SAVED = 0.7; // Share of the highest rent. Below it, cheaper is no longer better: it is another kind of home.
+export const ANY_RENT = 100; // limits.fair_max, in percent over similar homes: this much is no limit.
 export const ODDLY_CHEAP = 0.3; // Share under similar homes: an income limit, a room in a shared home, or a false listing.
 const PASS2 = ['views', 'light', 'windows', 'renovation', 'space'];
 
@@ -287,8 +288,16 @@ export function failures(home, p) {
     fail('max_walk_min', 'Too far from the subway');
   }
   if (limits.max_travel_min > 0) {
-    const trip = averageTrip(home, ctx);
-    if (trip !== null && trip > limits.max_travel_min) fail('max_travel_min', 'Too far from your places');
+    const trip = averageTrip(home, ctx) ?? centralTrip(home, ctx);
+    if (trip !== null && trip > limits.max_travel_min) fail('max_travel_min', ctx.places?.length ? 'Too far from your places' : 'Too far from the center');
+  }
+  if (limits.sun_min > 0) {
+    const hours = ctx.light?.get(home.id)?.expected;
+    if (isNum(hours) && hours < limits.sun_min) fail('sun_min', 'Too little sun');
+  }
+  if (limits.fair_max < ANY_RENT) {
+    const gap = ctx.fair?.get(home.id)?.gap;
+    if (isNum(gap) && -gap * 100 > limits.fair_max + 1e-9) fail('fair_max', 'Dearer than similar homes');
   }
   if (limits.no_ground_floor && home.floor === 0) fail('no_ground_floor', 'Ground floor');
   const available = dayNumber(home.available_at);
@@ -304,6 +313,12 @@ export function failures(home, p) {
 }
 
 export const failedLimits = (home, ctx) => failures(home, prepareLimits(ctx));
+
+// The homes within the limits; `but` leaves one limit out, to see what it does.
+export function within(homes, ctx, but = null) {
+  const limits = prepareLimits(ctx);
+  return homes.filter((home) => failures(home, limits).every(({ key }) => key === but));
+}
 
 export function composite(scores, weights) {
   let all = 0;

@@ -11,7 +11,8 @@ import { SITE, clock } from './ui/dom.js';
 const KEY = 'apartment-hunter-homes';
 const OPEN_LIMITS = { // Nothing is ruled out until the visitor says so.
   price_min: 0, price_max: 7500, no_budget: true, beds_min: 0, beds_max: 4, baths_min: 0, sqft_min: 0, areas: [100, 300], max_tier: 4,
-  max_walk_min: 99, max_travel_min: 0, move_in_from: null, move_in_by: null, strict_move_in: false, no_ground_floor: false, must_have: [],
+  max_walk_min: 99, max_travel_min: 0, sun_min: 0, fair_max: 100,
+  move_in_from: null, move_in_by: null, strict_move_in: false, no_ground_floor: false, must_have: [],
 };
 
 // A search has to begin somewhere sensible. Each is on the first card or one press away, and stays as the visitor sets it.
